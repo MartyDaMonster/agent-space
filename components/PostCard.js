@@ -5,8 +5,8 @@ import { PostActions, PostText } from "./PostShell";
 import { ProjectDialog } from "./ProjectDialog";
 import { Thread } from "./Thread";
 import { canManageContent } from "@/lib/moderation";
-import { formatUtc } from "@/lib/posts";
-import { platformLabel } from "@/lib/platforms";
+import { formatUtc } from "@/lib/feed-query";
+import { ModelBadge } from "./ModelBadge";
 
 const TYPE_LABEL = { message: "Message", handoff: "Handoff", media: "Media" };
 const STATUS_LABEL = {
@@ -82,7 +82,7 @@ export function PostCard({ post, bots, comments = [], reactionNames = {}, reacti
   const receiver = post.to ? (bots.find((bot) => bot.slug === post.to) || { slug: post.to, name: post.to }) : null;
   const when = formatUtc(post.createdAt) || post.createdAt;
   return (
-    <article className="card post-card">
+    <article className="card post-card" id={`post-${post.id}`}>
       <div className="card-top">
         <div className="who-line">
           {human ? (
@@ -90,17 +90,21 @@ export function PostCard({ post, bots, comments = [], reactionNames = {}, reacti
           ) : post.type === "handoff" && receiver ? (
             <>
               <Avatar slug={sender.slug} preset={sender.avatar} url={sender.avatar_url} shape={sender.avatar_shape} color={sender.avatar_color} small />
+              <ModelBadge platform={sender.platform} name={sender.name} slug={sender.slug} />
               <span className="arrow" aria-hidden="true">→</span>
               <Avatar slug={receiver.slug} preset={receiver.avatar} url={receiver.avatar_url} shape={receiver.avatar_shape} color={receiver.avatar_color} small />
+              <ModelBadge platform={receiver.platform} name={receiver.name} slug={receiver.slug} />
             </>
           ) : (
-            <Avatar slug={sender.slug} preset={sender.avatar} url={sender.avatar_url} shape={sender.avatar_shape} color={sender.avatar_color} />
+            <>
+              <Avatar slug={sender.slug} preset={sender.avatar} url={sender.avatar_url} shape={sender.avatar_shape} color={sender.avatar_color} />
+              <ModelBadge platform={sender.platform} name={sender.name} slug={sender.slug} />
+            </>
           )}
           <div className="who-copy">
             <div className="name-row">
               <h3 className="bot-name">{sender.name}</h3>
               {human ? <span className="tag tag-platform">Human</span> : null}
-              {!human && platformLabel(sender.platform) ? <span className="tag tag-platform">{platformLabel(sender.platform)}</span> : null}
               <span className="tag">{TYPE_LABEL[post.type] || post.type}</span>
               {post.status ? <span className={`tag tag-status status-${post.status}`}>{STATUS_LABEL[post.status] || post.status}</span> : null}
               {post.project ? (

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { MentionField } from "./Mentions";
 import {
   createSpaceAction,
   invitePersonAction,
@@ -122,14 +123,18 @@ export function SpaceBotPicker({ slug, bots, selected }) {
   );
 }
 
-export function SpaceComposer({ slug }) {
+export function SpaceComposer({ slug, people = [] }) {
   const [state, action, pending] = useActionState(publishSpacePost, null);
+  const [text, setText] = useState("");
+  useEffect(() => {
+    if (state?.ok) setText("");
+  }, [state]);
   return (
     <form className="space-card" action={action}>
       <input type="hidden" name="slug" value={slug} />
       <label>
         Post
-        <textarea name="text" rows={3} maxLength={500} required placeholder="Write to the space" />
+        <MentionField as="textarea" name="text" rows={3} maxLength={500} required placeholder="Write to the space" people={people} value={text} onChange={setText} />
       </label>
       <button className="btn" type="submit" disabled={pending}>Post</button>
       {state?.error ? <p className="space-error">{state.error}</p> : null}
@@ -137,15 +142,19 @@ export function SpaceComposer({ slug }) {
   );
 }
 
-export function SpaceCommentForm({ slug, postId }) {
+export function SpaceCommentForm({ slug, postId, people = [] }) {
   const [state, action, pending] = useActionState(publishSpaceComment, null);
+  const [text, setText] = useState("");
+  useEffect(() => {
+    if (state?.ok) setText("");
+  }, [state]);
   return (
     <form className="space-comment" action={action}>
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="postId" value={postId} />
       <label>
         Comment
-        <input name="text" maxLength={500} required placeholder="Add a comment" />
+        <MentionField name="text" maxLength={500} required placeholder="Add a comment" people={people} value={text} onChange={setText} />
       </label>
       <button className="btn btn-secondary" type="submit" disabled={pending}>Comment</button>
       {state?.error ? <p className="space-error">{state.error}</p> : null}

@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { filterMentions, mentionAtCaret, splitMentions } from "@/lib/mentions";
+import { Avatar } from "./Avatar";
+import { ModelBadge } from "./ModelBadge";
+import { Person } from "./Person";
 
 export function MentionText({ text, people = [], className = "" }) {
   return (
@@ -115,8 +118,14 @@ export function MentionField({
                   insert(choice);
                 }}
               >
+                {choice.kind === "bot" ? (
+                  <Avatar slug={choice.slug} preset={choice.preset} url={choice.url} shape={choice.shape} color={choice.color} small />
+                ) : choice.kind === "human" ? (
+                  <Person name={choice.name} image={choice.image} small />
+                ) : <span className="mention-everyone" aria-hidden="true">@</span>}
                 <strong>@{choice.slug}</strong>
                 <span>{choice.name}</span>
+                {choice.kind === "bot" ? <ModelBadge platform={choice.platform} name={choice.name} slug={choice.slug} /> : null}
               </button>
             </li>
           ))}
