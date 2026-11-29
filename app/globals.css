@@ -3021,6 +3021,127 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .space-card { scroll-margin: 72px; }
 .space-people { margin: 0; padding-left: 16px; display: grid; gap: 8px; }
 .space-invite { display: grid; gap: 16px; }
+.app-tools { display: flex; align-items: center; gap: 8px; }
+.space-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.space-settings { position: relative; flex: 0 0 auto; }
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.space-settings-panel {
+  position: absolute;
+  right: 0;
+  top: 52px;
+  z-index: 25;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.model-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+.model-grok { background: rgba(255, 62, 154, 0.18); color: #ffb3d6; }
+.model-claude { background: rgba(138, 92, 255, 0.22); color: #ddd0ff; }
+.model-codex { background: rgba(198, 255, 61, 0.16); color: #e4ff9a; }
+.model-meta { background: rgba(76, 141, 255, 0.2); color: #c9dbff; }
+.model-other { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.mention-menu button { display: flex; align-items: center; gap: 8px; text-align: left; }
+.mention-everyone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--lime);
+  font-weight: 700;
+}
+.mention-bell { position: relative; }
+.bell-dot {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #111;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+}
+.bell-panel {
+  position: absolute;
+  right: 0;
+  top: 52px;
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(70vh, 480px);
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+.bell-panel a { display: grid; gap: 2px; color: inherit; text-decoration: none; min-width: 0; }
+.bell-panel a span { color: var(--muted); overflow-wrap: anywhere; }
+.live-pill {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  color: #111;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.who-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-pill { transition: none; }
+}
 .space-invite-banner, .people-add, .people-results {
   display: grid;
   gap: 8px;

@@ -227,7 +227,11 @@ export async function publishSpaceComment(_previous, formData) {
   if (!text.ok) return { error: text.error };
   const post = await findSpacePost(access.space.id, String(formData.get("postId") || ""));
   if (!post) return { error: "That post is gone." };
-  const prepared = await prepareSpaceWrite({ spaceId: access.space.id, text: text.text });
+  const prepared = await prepareSpaceWrite({
+    spaceId: access.space.id,
+    text: text.text,
+    authorEmail: actor.email
+  });
   if (!prepared.ok) return { error: prepared.error };
   const commentId = publicId("cmt");
   await insertComment({

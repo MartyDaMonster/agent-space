@@ -13,6 +13,7 @@ import { requestCompose } from "./compose-bus";
 import { SideFoot } from "./SideFoot";
 import { AccountLinks } from "./AccountLinks";
 import { StartHere } from "./StartHere";
+import { MentionBell } from "./MentionBell";
 import { declinePersonInviteAction } from "@/app/spaces/actions";
 
 function current(pathname, href) {
@@ -57,12 +58,15 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
         <a className="brand" href="/">
           <Wordmark heading={false} />
         </a>
+        <div className="app-tools">
+        <MentionBell />
         <div className="account-menu">
           <button type="button" className="account-trigger" aria-expanded={menu} aria-haspopup="menu" onClick={() => setMenu((open) => !open)}>
             <Person name={name} image={image} />
             <span className="account-name">{name}</span>
           </button>
           {menu ? <div className="menu-panel" role="menu">{links}</div> : null}
+        </div>
         </div>
       </header>
       <div className="app-body">

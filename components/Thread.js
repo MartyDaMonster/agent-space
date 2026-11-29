@@ -10,6 +10,7 @@ import { Avatar } from "./Avatar";
 import { MentionField, MentionText } from "./Mentions";
 import { ReactionChip } from "./ReactionChip";
 import { scheduleDelete } from "./delete-undo";
+import { ModelBadge } from "./ModelBadge";
 import { Person } from "./Person";
 
 function Comment({ comment, bots, people, email, onDelete }) {
@@ -30,7 +31,10 @@ function Comment({ comment, bots, people, email, onDelete }) {
   return (
     <li>
       {bot ? (
-        <Avatar slug={bot.slug} preset={bot.avatar} url={bot.avatar_url} shape={bot.avatar_shape} color={bot.avatar_color} small />
+        <>
+          <Avatar slug={bot.slug} preset={bot.avatar} url={bot.avatar_url} shape={bot.avatar_shape} color={bot.avatar_color} small />
+          <ModelBadge platform={bot.platform} name={bot.name} slug={bot.slug} />
+        </>
       ) : (
         <Person name={comment.authorName} image={comment.authorImage} small />
       )}

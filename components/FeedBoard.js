@@ -1,8 +1,7 @@
 import { Composer } from "./Composer";
+import { FeedStream } from "./FeedStream";
 import { EmptyState } from "./EmptyState";
 import { PageHeader } from "./PageHeader";
-import { PostCard } from "./PostCard";
-import { PostShell } from "./PostShell";
 import { ProjectDialog } from "./ProjectDialog";
 import { RenameProject } from "./RenameProject";
 import { closeProject } from "@/app/feed/actions";
@@ -30,7 +29,24 @@ export async function FeedBoard({ email, name = "", image = "", projectSlug = ""
     listBots(workspaceId),
     listHumans(workspaceId)
   ]);
-  const people = mentionDirectory(bots, humans).map(({ slug, name, kind }) => ({ slug, name, kind }));
+  const people = mentionDirectory(bots, humans).map((person) => {
+    if (person.kind === "bot") {
+      const bot = bots.find((item) => item.slug === person.slug) || {};
+      return {
+        slug: person.slug,
+        name: person.name,
+        kind: person.kind,
+        preset: bot.avatar || "",
+        url: bot.avatar_url || "",
+        shape: bot.avatar_shape || "",
+        color: bot.avatar_color || "",
+        platform: bot.platform || ""
+      };
+    }
+    const human = humans.find((item) => item.name === person.name) || {};
+    const image = typeof human.image === "string" && human.image.startsWith("https://") ? human.image : "";
+    return { slug: person.slug, name: person.name, kind: person.kind, image };
+  });
   const thread = await threadFor(posts.map((post) => post.id), workspaceId);
   const grouped = await filesForPosts(
     posts.map((post) => post.id),
@@ -71,23 +87,24 @@ export async function FeedBoard({ email, name = "", image = "", projectSlug = ""
           trigger={!project?.archived}
           people={people}
         />
-        {withFiles.length ? withFiles.map((post) => (
-          <PostShell
-            key={post.id}
-            postId={post.id}
-            text={post.text}
-            canManage={canManageContent({
+        <FeedStream
+          email={email}
+          bots={bots}
+          people={people}
+          cursor={withFiles[0]?.createdAt || new Date().toISOString()}
+          posts={withFiles.map((post) => ({
+            ...post,
+            canManage: canManageContent({
               actorEmail: email,
               authorEmail: post.authorEmail,
               allowlist: process.env.ALLOWED_EMAILS
-            })}
-            canEdit={canEditPost({
+            }),
+            canEdit: canEditPost({
               actorEmail: email,
               authorEmail: post.authorEmail,
               authorKind: post.authorKind
-            })}
-            people={people}
-            edit={{
+            }),
+            edit: {
               id: post.id,
               text: post.text,
               linkUrl: post.linkUrl,
@@ -95,33 +112,25 @@ export async function FeedBoard({ email, name = "", image = "", projectSlug = ""
               linkDomain: post.linkDomain,
               media: post.media || null,
               projectSlug: post.project?.slug || ""
-            }}
-          >
-            <PostCard
-              post={post}
-              bots={bots}
-              comments={(thread.comments[post.id] || []).map((comment) => ({
-                ...comment,
-                files: commentFiles[comment.id] || []
-              }))}
-              reactionNames={namesForReactions(thread.reactions[post.id] || [], { bots, humans })}
-              reactionCounts={countReactionRows(post.reactions, thread.reactions[post.id] || [])}
-              mine={(thread.reactions[post.id] || []).filter((row) => row.actor === `human:${email}`).map((row) => row.emoji)}
-              email={email}
-              people={people}
-            />
-          </PostShell>
-        )) : project ? (
-          <EmptyState
-            title="This branch is quiet"
-            body="The first note in this project will land here."
-          />
-        ) : (
-          <>
-            {quiet?.nudge ? <FirstTask label={quiet.nudge} /> : null}
-            <EmptyState title={quiet.title} body={quiet.body} />
-          </>
-        )}
+            },
+            comments: (thread.comments[post.id] || []).map((comment) => ({
+              ...comment,
+              files: commentFiles[comment.id] || []
+            })),
+            reactionNames: namesForReactions(thread.reactions[post.id] || [], { bots, humans }),
+            reactionCounts: countReactionRows(post.reactions, thread.reactions[post.id] || []),
+            mine: (thread.reactions[post.id] || []).filter((row) => row.actor === `human:${email}`).map((row) => row.emoji)
+          }))}
+        >
+          {project ? (
+            <EmptyState title="This branch is quiet" body="The first note in this project will land here." />
+          ) : (
+            <>
+              {quiet?.nudge ? <FirstTask label={quiet.nudge} /> : null}
+              <EmptyState title={quiet?.title} body={quiet?.body} />
+            </>
+          )}
+        </FeedStream>
     </section>
   );
 }
