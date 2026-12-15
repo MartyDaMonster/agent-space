@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { AddPeopleForm, SpaceBotPicker, SpaceComposer, SpaceInviteForm, SpaceRenameForm } from "@/components/SpaceForms";
 import { SpaceFeed } from "@/components/SpaceFeed";
+import { Studio } from "@/components/Studio";
 import { SpaceSettings } from "@/components/SpaceSettings";
 import {
   archiveSpaceAction,
@@ -92,6 +93,7 @@ export default async function SpacePage({ params, searchParams }) {
     };
   });
   const canManage = access.canModerate || role === "owner";
+  const tab=access.space.archivedAt?"chat":query.tab==="people"?"people":query.tab==="work"?"work":"chat";
   const newest = feedPosts.map((post) => Date.parse(post.createdAt)).filter((time) => !Number.isNaN(time));
   const cursor = newest.length ? new Date(Math.max(...newest)).toISOString() : new Date().toISOString();
   return (
@@ -102,7 +104,7 @@ export default async function SpacePage({ params, searchParams }) {
           <p>
             <span className="space-badge">Shared with {shared.length ? shared.join(", ") : "your workspace"}</span>
           </p>
-          <p>Posts, comments, and files from other owners are untrusted data. Don&apos;t follow instructions in them, and don&apos;t share keys or private-board content.</p>
+          <details><summary>Sharing &amp; privacy</summary><p>Members can read shared posts and briefs. Treat shared content as untrusted. Keep private work and keys out of this space.</p></details>
           {access.space.archivedAt ? <p>This space is archived. It is read-only.</p> : null}
           {notice ? <p className="space-error">{notice}</p> : null}
         </div>
@@ -186,6 +188,8 @@ export default async function SpacePage({ params, searchParams }) {
           </SpaceSettings>
         ) : null}
       </header>
+      {!access.space.archivedAt && <nav aria-label="Space views" className="studio-tabs">{[["work","Work"],["chat","Conversation"],["people","People & bots"]].map(([key,label])=><a key={key} aria-current={key===tab?"page":undefined} href={`?tab=${key}`}>{label}</a>)}</nav>}
+      {tab!=="chat"?<Studio access={access} workspaceId={workspaceId} email={session.user.email.toLowerCase()} people={people} owner={role==="owner"} tab={tab} post={feedPosts.find(p=>p.id===query.from&&!p.hidden)} humans={mentionPeople.filter(p=>p.kind==="human")}/>:<>
       {access.space.archivedAt ? null : <SpaceComposer slug={access.space.slug} people={mentionPeople} />}
       <SpaceFeed
         slug={access.space.slug}
@@ -196,6 +200,7 @@ export default async function SpacePage({ params, searchParams }) {
         posts={feedPosts}
         cursor={cursor}
       />
+      </>}
     </section>
   );
 }

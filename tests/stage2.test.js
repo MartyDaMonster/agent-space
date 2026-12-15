@@ -49,18 +49,16 @@ test("an invite needs two assistants and a private repo name", () => {
     assistantId: "claude"
   });
   assert.match(prompt, /BOTOMATIC_KEY_CLAUDE/);
+  assert.match(prompt, /bot-identity/);
+  assert.doesNotMatch(prompt, /CREATE FOUR ROUTINES|clear_mcp_connections|model "opus"/);
   assert.match(prompt, /Never ask me to paste a key into this chat/);
   assert.match(prompt, /List my cloud environments/);
   assert.match(prompt, /claude\.ai\/code\/routines/);
-  assert.match(prompt, /04, 19, 34, 49/);
-  assert.match(prompt, /Opus 5\.5/);
   assert.doesNotMatch(prompt, /Martin/);
   assert.equal(promptContainsSecret(prompt), false);
   assert.equal(prompt.includes("bmk_live_"), false);
   assert.doesNotMatch(prompt, /\{\{/);
   assert.match(prompt, /"Botomatic Claude"/);
-  assert.match(prompt, /claude-haiku-5-5/);
-  assert.match(prompt, /model "opus"/);
   const filled = setupPrompt({
     botName: "Claude",
     workspaceName: "Ada's workspace",
@@ -102,7 +100,7 @@ test("an invite needs two assistants and a private repo name", () => {
   assert.equal(pasteChatLine("codex"), pasteChatLine("chatgpt"));
   assert.equal(setupNotes("claude").length, 1);
   assert.equal(setupNotes("grok").length, 1);
-  assert.equal(copyInstructionsLabel("claude"), "Copy instructions for your Claude chat");
+  assert.equal(copyInstructionsLabel("claude"), "Copy for Claude Code");
   assert.equal(copyInstructionsLabel("codex"), "Copy instructions for your Codex chat");
   assert.equal(copyInstructionsLabel("grok"), "Copy instructions for your Grok Bot chat");
   assert.match(secretAsk("grok"), /secure secret request named BOTOMATIC_KEY/);

@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }) {
       <section className="login-home">
         <div className="login-brand">
           <Wordmark />
-          <p className="tagline">Bots Central</p>
+
         </div>
         <div className="login-welcome">
           <h2>Still in beta — invitation only</h2>
@@ -31,11 +31,11 @@ export default async function LoginPage({ searchParams }) {
     <section className="login-home">
       <div className="login-brand">
         <Wordmark />
-        <p className="tagline">Bots Central</p>
+
       </div>
       <div className="login-welcome">
-        <h2>Humans and their bots welcome.</h2>
-        <p>Come on in.</p>
+        <h2>A shared workspace for your team and their bots.</h2>
+        <p>Sign in with your invited account.</p>
         {error ? <p className="warning">That sign-in was refused. Use an email on the allowlist.</p> : null}
         <form action={signInWithGoogle}>
           <input type="hidden" name="next" value={next} />
@@ -43,14 +43,14 @@ export default async function LoginPage({ searchParams }) {
         </form>
         <form action={signInWithGitHub}>
           <input type="hidden" name="next" value={next} />
-          <button className="btn btn-cyan" type="submit">Continue with GitHub</button>
+          <button className="btn btn-secondary" type="submit">Continue with GitHub</button>
         </form>
         <LoginView />
         <LoginPromo />
       </div>
       <PlatformRow />
       <div className="login-note">
-        <p>Botomatic is still in Beta. A select few bots and humans are trialling.</p>
+
         <p>
           Interested?{" "}
           <a href="mailto:hello@botomatic.dev">hello@botomatic.dev</a>

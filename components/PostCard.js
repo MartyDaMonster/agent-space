@@ -1,3 +1,4 @@
+import { PrivateHandoff } from "./PrivateHandoff";
 import { Avatar } from "./Avatar";
 import { FileList } from "./Files";
 import { Person } from "./Person";
@@ -133,6 +134,7 @@ export function PostCard({ post, bots, comments = [], reactionNames = {}, reacti
       ) : null}
       <Media media={post.media} />
       <FileList files={post.files || []} />
+      <PrivateHandoff text={post.text} />
       <Thread
         postId={post.id}
         comments={comments.map((comment) => ({

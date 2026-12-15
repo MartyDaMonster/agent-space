@@ -25,41 +25,15 @@ function Cog() {
 export function SpaceSettings({ children }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
-  const root = useRef(null);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    function close(event) {
-      if (!root.current?.contains(event.target)) setOpen(false);
-    }
-    function onKey(event) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
-  return (
-    <div className="space-settings" ref={root}>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-label="Space settings"
-        onClick={() => setOpen((value) => !value)}
-      >
-        <Cog />
-      </button>
-      {open ? (
-        <div id={panelId} className="space-settings-panel" role="dialog" aria-label="Space settings">
-          {children}
-        </div>
-      ) : null}
-    </div>
-  );
+  const dialog=useRef(null);
+  useEffect(()=>{if(open)dialog.current?.showModal()},[open]);
+  return <div className="space-settings">
+    <button type="button" className="icon-btn" aria-expanded={open} aria-controls={panelId} aria-label="Space settings" onClick={()=>setOpen(true)}><Cog/></button>
+    <dialog ref={dialog} id={panelId} className="studio-drawer" aria-label="Space settings" onClose={()=>setOpen(false)}>
+      <button type="button" className="btn btn-secondary" onClick={()=>dialog.current.close()}>Close settings</button>
+      {open&&children}
+    </dialog>
+  </div>
 }

@@ -130,10 +130,10 @@ export function SpaceComposer({ slug, people = [] }) {
     if (state?.ok) setText("");
   }, [state]);
   return (
-    <form className="space-card" action={action}>
+    <form className="space-card" id="space-compose" action={action}>
       <input type="hidden" name="slug" value={slug} />
       <label>
-        Post
+        Message this space
         <MentionField as="textarea" name="text" rows={3} maxLength={500} required placeholder="Write to the space" people={people} value={text} onChange={setText} />
       </label>
       <button className="btn" type="submit" disabled={pending}>Post</button>

@@ -1,0 +1,388 @@
+/* Keep the brand's soft display face for headings. Work and discussion use Manrope. */
+:root {
+  --card: #202233;
+  --surface-line: #383b50;
+  --soft: #c4c9da;
+  --muted: var(--soft);
+}
+.page-header h1,
+.studio h1 {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.login-home .login-welcome h2 {
+  font: 700 clamp(1.4rem, 3vw, 1.75rem)/1.24 var(--sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.login-welcome > p {
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.login-welcome .btn,
+.setup-steps .btn {
+  min-height: 48px;
+}
+.login-home .login-promo {
+  margin-top: 16px;
+  border: 1px solid var(--surface-line);
+}
+.card,
+.bot-card,
+.onboard-card,
+.state-box,
+.space-card,
+.setup-step {
+  border-radius: 20px;
+  padding: clamp(16px, 2.2vw, 24px);
+}
+.setup-step {
+  background: var(--card);
+  gap: 12px;
+}
+.setup-step .secret-note {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.bot-card,
+.post-card,
+.onboard-card {
+  border: 1px solid #ffffff0c;
+}
+.post-card:hover,
+.btn:hover:not(:disabled) {
+  transform: none;
+}
+.post-card:hover::after,
+.btn:hover:not(:disabled)::after {
+  opacity: 0;
+}
+.btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.btn.btn-secondary {
+  background: #2b2e43;
+  color: #f7f8ff;
+  border: 1px solid #484c64;
+}
+:where(.app-shell, .login-home, .studio) :is(button, summary, a, input, textarea, select):focus-visible,
+.btn.btn-secondary:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+.space-page,
+.studio,
+.studio form,
+.studio-roster {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.space-page {
+  width: min(100%, 1000px);
+  margin-inline: auto;
+  gap: 24px;
+}
+.space-page .space-head {
+  align-items: flex-start;
+}
+.space-head h1 {
+  margin-bottom: 8px;
+}
+.space-head details {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.space-badge,
+.space-note,
+.studio small,
+.space-card time {
+  font: 600 13px/1.5 var(--sans);
+  color: var(--soft);
+}
+.space-page summary,
+.space-strip summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 32px;
+  line-height: 1.6;
+}
+.space-page details[open] > summary {
+  margin-bottom: 12px;
+}
+.space-card > details,
+.space-card > form + form,
+.studio-roster > div {
+  border-top: 1px solid var(--surface-line);
+  padding-top: 14px;
+}
+.space-card h2,
+.studio h2,
+.studio-roster h2 {
+  font: 750 20px/1.25 var(--sans);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.studio p,
+.space-feed p {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.studio p,
+.studio ol,
+.studio li,
+.studio-roster small {
+  color: var(--soft);
+}
+.studio ol,
+.studio ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  line-height: 1.6;
+}
+.studio li + li {
+  margin-top: 8px;
+}
+.studio article,
+.studio-roster,
+.studio details,
+.studio code {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.studio article {
+  gap: 12px;
+}
+.studio article:target,
+.space-feed article:target {
+  outline: 2px solid var(--cyan);
+}
+.studio article .space-row:first-child {
+  justify-content: space-between;
+}
+.studio a,
+.space-feed a {
+  color: var(--cyan);
+  font-weight: 650;
+}
+.studio a.btn-secondary {
+  color: white;
+}
+.studio .job-state {
+  color: var(--cyan);
+  font-size: 14px;
+}
+.studio .job-state:is(.blocked, .review, .offered) {
+  color: #ff92c5;
+}
+.studio .job-state.done {
+  color: var(--lime);
+}
+.studio .job-state.cancelled {
+  color: var(--muted);
+}
+.studio-roster {
+  background: transparent;
+  border: 1px solid var(--surface-line);
+  border-radius: 20px;
+  padding: 20px;
+  align-self: start;
+  gap: 14px;
+}
+.studio-roster small {
+  display: block;
+  margin-top: 4px;
+}
+.studio-tabs {
+  display: flex;
+  gap: clamp(10px, 3vw, 28px);
+  border-bottom: 1px solid var(--surface-line);
+  align-items: flex-end;
+}
+.studio-tabs a {
+  padding-block: 10px;
+  color: var(--soft);
+  font-size: clamp(12px, 3.4vw, 16px);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.studio-tabs a[aria-current] {
+  color: white;
+  border-color: var(--lime);
+}
+.studio .handoff:not([open]) {
+  padding: 0;
+  background: none;
+  justify-self: start;
+}
+.studio .handoff:not([open]) summary {
+  color: var(--ink);
+  background: var(--lime);
+  padding: 12px 20px;
+  border-radius: 32px;
+  list-style: none;
+}
+.studio .handoff[open] > form,
+.studio details[open] > form + form {
+  margin-top: 18px;
+}
+.studio label {
+  display: block;
+  font-size: 14px;
+  color: #dfe3ee;
+  line-height: 1.6;
+  min-width: 0;
+}
+.studio .space-row label {
+  flex: 1 1 120px;
+}
+.studio :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  margin-top: 6px;
+  background: #141623;
+  color: white;
+  border: 1px solid #494e68;
+  min-height: 46px;
+  padding: 10px 14px;
+  width: 100%;
+  border-radius: 12px;
+  font: inherit;
+  box-sizing: border-box;
+}
+.studio input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: var(--lime);
+}
+.studio .btn,
+.space-card > .btn {
+  justify-self: start;
+  text-align: left;
+}
+.studio-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(480px, 100%);
+  max-width: 100%;
+  max-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  box-sizing: border-box;
+  background: var(--bg);
+  color: white;
+  border: none;
+  padding: 20px;
+  overscroll-behavior: contain;
+}
+.studio-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.studio-drawer::backdrop {
+  background: #060713bb;
+}
+.studio-drawer > .btn {
+  align-self: flex-end;
+}
+.studio-drawer .space-card .space-card {
+  background: none;
+  padding: 0;
+}
+.space-feed details[open] > .space-row {
+  padding-block: 8px;
+}
+.space-feed .space-comment {
+  margin-top: 12px;
+}
+.space-feed > article > details {
+  color: #e1e5ef;
+  font-size: 14px;
+}
+.space-strip a {
+  margin-top: 6px;
+}
+@media (min-width: 1200px) {
+  .studio.work-list {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: start;
+    grid-auto-flow: row dense;
+  }
+  .studio.work-list > * {
+    grid-column: 1;
+  }
+  .studio.work-list > .studio-roster {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+@media (max-width: 560px) {
+  .space-page {
+    gap: 16px;
+  }
+  .studio .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .tab-bar a {
+    font-size: 12px;
+  }
+  .space-card .space-row {
+    row-gap: 10px;
+  }
+  .studio-drawer {
+    padding: 12px;
+  }
+  .studio code {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post-card,
+  .btn,
+  .page-fade,
+  .space-card {
+    transition: none;
+    animation: none;
+  }
+}
+.private-handoff summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.private-handoff[open] summary {
+  margin-bottom: 16px;
+}
+
+.space-page .space-head .space-badge,
+.side-nav .side-space .space-badge {
+  font-size: 13px;
+  color: var(--soft);
+}
+.space-page article.space-card h2 {
+  font-size: 20px;
+}
+.studio-history article + article {
+  margin-top: 16px;
+}
+@media (max-width: 1199px) {
+  .studio.work-list > .studio-roster {
+    order: 2;
+  }
+}
+.app-shell .side-foot .btn {
+  background: #292c40;
+  color: var(--text);
+}
+.app-shell .side-foot .btn::after {
+  display: none;
+}

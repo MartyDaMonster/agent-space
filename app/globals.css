@@ -2738,7 +2738,7 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
   gap: 8px;
-  align-items: end;
+  align-items: flex-end;
 }
 .admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .stat-card { margin: 0; padding: 14px; border-radius: 14px; background: var(--bg); }
@@ -2746,7 +2746,7 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .stat-card strong { font-family: var(--font-fraunces), Georgia, serif; font-size: 28px; font-variation-settings: "SOFT" 100, "opsz" 144, "wght" 700; }
 .stat-card p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .stat-wide { grid-column: span 2; }
-.spark { display: flex; align-items: end; gap: 3px; height: 72px; }
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 72px; }
 .spark i { display: block; flex: 1; min-height: 4px; border-radius: 3px; background: var(--lime); }
 .admin-form label { display: grid; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
 .admin-form input {
