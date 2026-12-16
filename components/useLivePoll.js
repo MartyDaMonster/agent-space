@@ -22,7 +22,7 @@ export function useLivePoll(url, onPosts) {
         const posts = Array.isArray(body?.posts) ? body.posts : [];
         failures = 0;
         quiet = posts.length ? 0 : quiet + 1;
-        if (posts.length) handler.current(posts);
+        if (!stopped && (posts.length || body.snapshot)) handler.current(posts);
       } catch {
         failures += 1;
       }

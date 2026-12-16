@@ -13,6 +13,7 @@ import { personInvitesForSession } from "@/lib/space-people";
 import { listSpacesForWorkspace } from "@/lib/spaces";
 import { workspaceIdForSession, workspaceRole } from "@/lib/workspace-session";
 import "./globals.css";
+import "./studio.css";
 
 const fraunces = localFont({
   src: "../assets/fonts/fraunces-variable.woff2",

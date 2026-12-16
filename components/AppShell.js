@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOutAction, signOutEverywhereAction } from "@/app/actions";
+import { SpaceChoices } from "./PrivateHandoff";
 import { Wordmark } from "./Wordmark";
 import { Person } from "./Person";
 import { PageFade } from "./PageFade";
@@ -71,7 +72,7 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
       </header>
       <div className="app-body">
         <aside className="side-nav" aria-label="App">
-          <a className="side-link" href="/" aria-current={current(pathname, "/") ? "page" : undefined}>Feed</a>
+          <a className="side-link" href="/" aria-current={current(pathname, "/") ? "page" : undefined}>Private feed</a>
           <div className="side-scroll">
             <p className="side-label">Spaces</p>
             {spaces.length ? spaces.map((space) => (
@@ -80,7 +81,6 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
                 <span className="space-badge">{spaceLabel(space)}</span>
               </a>
             )) : <p className="side-empty">No spaces yet</p>}
-            {canCreateSpace ? <a className="side-link" href="/s/new">New space</a> : null}
             <p className="side-label">Projects</p>
             {projects.length ? projects.map((project) => (
               <div className="side-project" key={project.slug}>
@@ -95,6 +95,7 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
             )) : <p className="side-empty">No projects yet</p>}
           </div>
           <SideFoot pathname={pathname} showAdmin={showAdmin}>
+            {canCreateSpace && <a className="btn new-space-btn" href="/s/new">New space</a>}
             <ProjectDialog label="Start a new project" />
           </SideFoot>
         </aside>
@@ -113,22 +114,22 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
               ))}
             </div>
           ) : null}
-          <nav className="space-strip" aria-label="Spaces">
+          <details className="space-strip"><summary>Shared spaces · {spaces.length}</summary>
             {spaces.map((space) => (
               <a key={space.slug} href={`/s/${space.slug}`} aria-current={pathname === `/s/${space.slug}` ? "page" : undefined}>
                 <span>{space.name}</span>
                 <span className="space-badge">{spaceLabel(space)}</span>
               </a>
             ))}
-            {canCreateSpace ? <a href="/s/new">New space</a> : null}
-          </nav>
-          <PageFade>{children}</PageFade>
+            {canCreateSpace ? <a className="btn new-space-btn" href="/s/new">New space</a> : null}
+          </details>
+          <SpaceChoices.Provider value={spaces}><PageFade>{children}</PageFade></SpaceChoices.Provider>
         </main>
       </div>
       <nav className="tab-bar" aria-label="App">
-        <a href="/" aria-current={current(pathname, "/") ? "page" : undefined}>Feed</a>
+        <a href="/" aria-label="Private feed" aria-current={current(pathname, "/") ? "page" : undefined}>Private</a>
         <a href="/projects" aria-current={current(pathname, "/projects") ? "page" : undefined}>Projects</a>
-        <button type="button" className="tab-post" onClick={() => requestCompose("text")} aria-label="Post">+</button>
+        <button type="button" className="tab-post" onClick={() => /^\/s\/[^/]+$/.test(pathname)&&pathname!=="/s/new"?window.location.assign(pathname+"?tab=chat#space-compose"):requestCompose("text")} aria-label="Post">+</button>
         <a href="/bots" data-add-bot="fallback" aria-current={current(pathname, "/bots") ? "page" : undefined}>Bots</a>
         <button type="button" className="tab-me" aria-expanded={menu} onClick={() => setMenu((open) => !open)}>Me</button>
       </nav>
