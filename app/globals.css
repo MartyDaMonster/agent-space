@@ -1969,7 +1969,7 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .comments { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; min-width: 0; max-width: 100%; }
 .comments li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; align-items: start; min-width: 0; }
 .comments p { margin: 2px 0 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.comment-form { display: grid; gap: 8px; }
+.comment-form { display: grid; gap: 16px; }
 .legal {
   width: min(680px, 100%);
   margin: 32px auto 64px;
@@ -2249,7 +2249,7 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
     margin-top: auto;
     padding-top: 8px;
   }
-  .side-foot .btn { width: 100%; justify-content: center; }
+  .side-foot > .btn { width: 100%; justify-content: center; }
   .app-main { padding: 24px 24px 40px; }
   .toasts { bottom: 24px; }
 }
@@ -2737,7 +2737,7 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .admin-form {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
-  gap: 8px;
+  gap: 16px;
   align-items: flex-end;
 }
 .admin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -2984,7 +2984,7 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .side-space span,
 .space-strip span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .space-badge { color: var(--lime); font-size: 11px; font-weight: 700; }
-.space-page, .space-feed { display: grid; gap: 16px; min-width: 0; max-width: 100%; }
+.space-feed { display: grid; gap: 16px; min-width: 0; max-width: 100%; }
 .space-card, .space-create, .space-rename, .space-comment {
   display: grid;
   gap: 16px;
@@ -2995,7 +2995,6 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
   background: var(--card);
 }
 .space-create, .space-rename, .space-comment, .bot-pick { padding: 0; background: transparent; }
-.space-card h2 { margin: 0; font-size: 1.5rem; }
 .space-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; max-width: 100%; }
 .space-note, .space-error, .space-link { margin: 0; }
 .space-note { color: var(--muted); }
@@ -3023,7 +3022,6 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .space-invite { display: grid; gap: 16px; }
 .app-tools { display: flex; align-items: center; gap: 8px; }
 .space-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.space-settings { position: relative; flex: 0 0 auto; }
 .icon-btn {
   position: relative;
   display: inline-flex;
@@ -3036,21 +3034,6 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
   background: transparent;
   color: #fff;
   cursor: pointer;
-}
-.space-settings-panel {
-  position: absolute;
-  right: 0;
-  top: 52px;
-  z-index: 25;
-  width: min(420px, calc(100vw - 32px));
-  max-height: min(70vh, 640px);
-  overflow: auto;
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--card);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
 .model-badge {
   display: inline-flex;
@@ -3142,9 +3125,9 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 @media (prefers-reduced-motion: reduce) {
   .live-pill { transition: none; }
 }
-.space-invite-banner, .people-add, .people-results {
+.space-invite-banner {
   display: grid;
-  gap: 8px;
+  gap: 16px;
   min-width: 0;
   max-width: 100%;
 }
@@ -3154,7 +3137,6 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
   border-radius: 16px;
   background: var(--card);
 }
-.people-results { margin: 0; padding: 0; list-style: none; }
 .people-add input { width: 100%; max-width: 100%; box-sizing: border-box; }
 @media (min-width: 960px) {
   .space-strip { display: none; }

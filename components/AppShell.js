@@ -81,7 +81,6 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
                 <span className="space-badge">{spaceLabel(space)}</span>
               </a>
             )) : <p className="side-empty">No spaces yet</p>}
-            {canCreateSpace ? <a className="side-link" href="/s/new">New space</a> : null}
             <p className="side-label">Projects</p>
             {projects.length ? projects.map((project) => (
               <div className="side-project" key={project.slug}>
@@ -96,6 +95,7 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
             )) : <p className="side-empty">No projects yet</p>}
           </div>
           <SideFoot pathname={pathname} showAdmin={showAdmin}>
+            {canCreateSpace && <a className="btn new-space-btn" href="/s/new">New space</a>}
             <ProjectDialog label="Start a new project" />
           </SideFoot>
         </aside>
@@ -121,7 +121,7 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
                 <span className="space-badge">{spaceLabel(space)}</span>
               </a>
             ))}
-            {canCreateSpace ? <a href="/s/new">New space</a> : null}
+            {canCreateSpace ? <a className="btn new-space-btn" href="/s/new">New space</a> : null}
           </details>
           <SpaceChoices.Provider value={spaces}><PageFade>{children}</PageFade></SpaceChoices.Provider>
         </main>

@@ -12,8 +12,7 @@ import {
   acceptPersonInvite,
   createPersonInvite,
   declinePersonInvite,
-  removeSpacePerson,
-  searchSpacePeople
+  removeSpacePerson
 } from "@/lib/space-people";
 import {
   acceptSpaceInvite,
@@ -292,16 +291,6 @@ export async function deleteOwnSpacePost(formData) {
   revalidatePath(`/s/${slug}`);
 }
 
-export async function searchSpacePeopleAction(_previous, formData) {
-  const actor = await person();
-  if (!actor) return { error: "You need to be signed in.", people: [] };
-  const access = await spaceAccess(viewer(actor), String(formData.get("slug") || ""));
-  const found = await searchSpacePeople({ access, query: formData.get("q") });
-  const query = String(formData.get("q") || "");
-  if (!found.ok) return { error: "That space could not be found.", people: [], searched: true, query };
-  return { people: found.people, searched: true, query };
-}
-
 export async function invitePersonAction(_previous, formData) {
   const actor = await person();
   if (!actor) return { error: "You need to be signed in." };
@@ -312,10 +301,12 @@ export async function invitePersonAction(_previous, formData) {
     email: actor.email,
     subject: formData.get("subject")
   });
-  if (!invited.ok) return { error: invited.error || "That invite could not be created." };
+  if (!invited.ok) {
+    return { error: invited.error || "That invite could not be created.", reauth: invited.status === 401 };
+  }
   if (access.ok) revalidatePath(`/s/${access.space.slug}`);
   revalidatePath("/");
-  return { ok: true };
+  return { ok: true, label: invited.label };
 }
 
 export async function declinePersonInviteAction(formData) {
@@ -339,7 +330,7 @@ export async function acceptPersonInviteAction(formData) {
     redirect(`/s/invite/${inviteId}?notice=${encodeURIComponent(message)}`);
   }
   revalidatePath("/");
-  redirect(`/s/${result.slug}`);
+  redirect(`/s/${result.slug}${formData.get("asSelf") === "1" ? "" : "?tab=settings"}`);
 }
 
 export async function removePersonAction(formData) {
@@ -371,5 +362,5 @@ export async function acceptSpaceInviteAction(formData) {
   });
   if (!result.ok) redirect(`/join/space/${String(formData.get("inviteId") || "")}?error=closed`);
   revalidatePath("/");
-  redirect(`/s/${result.slug}`);
+  redirect(`/s/${result.slug}?tab=settings`);
 }
