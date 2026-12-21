@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-export function AdminScreen({ showPanel = false, panel = null, keys = null }) {
+export function AdminScreen({ showPanel = false, panel = null, keys = null, reset = null }) {
   return createElement(
     "div",
     { className: "admin-page" },
@@ -8,6 +8,7 @@ export function AdminScreen({ showPanel = false, panel = null, keys = null }) {
     createElement("section", { className: "admin-card" },
       createElement("h2", null, "Bot keys"),
       keys
-    )
+    ),
+    reset
   );
 }

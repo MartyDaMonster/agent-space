@@ -506,3 +506,13 @@
   .app-body .side-nav { overflow-y: auto; }
   .side-nav .side-scroll { overflow: visible; flex: none; }
 }
+
+.workspace-reset {
+  display: grid;
+  gap: 16px;
+  scroll-margin-top: 80px;
+  overflow-wrap: anywhere;
+}
+.workspace-reset :is(h2, h3, p, ul) { margin: 0; }
+.workspace-reset ul { line-height: 1.65; padding-left: 20px; }
+.workspace-reset [role="status"] { display: grid; gap: 12px; }
