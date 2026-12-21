@@ -9,6 +9,8 @@ export function schemaVersion(source) {
 }
 
 export function splitStatements(source) {
+  // Function definitions contain internal semicolons.
+  if (source?.includes("\n-- next statement\n")) return source.trim().split("\n-- next statement\n");
   return String(source || "")
     .split(/;\s*(?:\n|$)/)
     .map((statement) => statement.trim())
@@ -55,7 +57,7 @@ async function applyStatements(sql, statements) {
 }
 
 export function bundledStatements() {
-  return ["migrate.sql", "migrate-spaces.sql", "migrate-space-invites.sql", "migrate-space-people.sql", "migrate-inbox.sql", "migrate-studio.sql"].flatMap((name) =>
+  return ["migrate.sql", "migrate-spaces.sql", "migrate-space-invites.sql", "migrate-space-people.sql", "migrate-inbox.sql", "migrate-studio.sql", "migrate-workspace-reset.sql"].flatMap((name) =>
     splitStatements(readFileSync(new URL(`./${name}`, import.meta.url), "utf8"))
   );
 }
@@ -93,7 +95,7 @@ async function main() {
     return;
   }
   const sql = createSql(url);
-  const files = ["migrate.sql", "migrate-spaces.sql", "migrate-space-invites.sql", "migrate-space-people.sql", "migrate-inbox.sql", "migrate-studio.sql"];
+  const files = ["migrate.sql", "migrate-spaces.sql", "migrate-space-invites.sql", "migrate-space-people.sql", "migrate-inbox.sql", "migrate-studio.sql", "migrate-workspace-reset.sql"];
   for (const name of files) {
     const source = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
     const result = await applySchemaOnce(sql, source);

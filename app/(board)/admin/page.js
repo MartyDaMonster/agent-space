@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { GrantAccess } from "@/components/GrantAccess";
 import { AdminPanel } from "@/components/AdminPanel";
+import { WorkspaceReset } from "@/components/WorkspaceReset";
+import { resetOwner } from "@/lib/workspace-reset";
 import { AdminScreen } from "@/components/AdminScreen";
 import { resolveAvatarChoice } from "@/lib/avatar-presets";
 import { getSql } from "@/lib/db";
@@ -42,7 +44,7 @@ export default async function AdminPage() {
              b.slug, b.name, b.platform, b.avatar, b.avatar_url, b.avatar_shape, b.avatar_color
       from api_keys k
       join bots b on b.slug = k.bot_slug and b.workspace_id = k.workspace_id
-      where k.workspace_id = ${workspaceId}
+      where k.workspace_id = ${workspaceId} and b.removed_at is null
       order by k.created_at desc
     `;
     const access = keys.map((key) => {
@@ -78,6 +80,7 @@ export default async function AdminPage() {
       : null;
     return (
       <AdminScreen
+        reset={(await resetOwner(session)) ? <WorkspaceReset /> : null}
         showPanel={Boolean(panel)}
         panel={panel ? (
           <AdminPanel
