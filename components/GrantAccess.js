@@ -8,7 +8,7 @@ import { AVATAR_COLORS, AVATAR_SHAPES } from "@/lib/avatar-presets";
 import { botStartInstructions } from "@/lib/grant";
 import { INVITE_PLATFORMS, keyNoteFor } from "@/lib/invite-setup";
 import { slugFromName } from "@/lib/slug";
-import { SetupSteps } from "./SetupSteps";
+import { ConnectorGuide, SetupSteps } from "./SetupSteps";
 import { Avatar } from "./Avatar";
 import { AvatarMark } from "./AvatarMark";
 
@@ -69,7 +69,6 @@ function KeyReveal({ state }) {
     token: "",
     platform,
     ownerName: state.ownerName,
-    otherBots: state.otherBots
   });
   const keyNote = state.keyNotes?.[platform] || keyNoteFor(platform, { botName: state.name, slug: state.slug });
   return (
@@ -92,6 +91,7 @@ function KeyReveal({ state }) {
         ))}
       </div>
       <SetupSteps
+        slug={state.slug}
         platformId={platform}
         prompt={guide}
         keyNote={keyNote}
@@ -149,6 +149,12 @@ function AccessRow({ row }) {
           </details>
         </div>
       </div>
+      {row.platform === "claude" && (
+        <details>
+          <summary>Connect Claude Cowork</summary>
+          <ConnectorGuide slug={row.slug} />
+        </details>
+      )}
       {row.keys.length ? row.keys.map((key) => (
         <div className="admin-card-head" key={key.id}>
           <span className="admin-meta">{key.label} · {key.created}</span>

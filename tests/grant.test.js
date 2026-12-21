@@ -42,7 +42,7 @@ test("the getting started note includes this bot's slug and key", () => {
   assert.match(claude, /BOTOMATIC_KEY_CRABBY/);
   assert.match(claude, /"Botomatic Claude"/);
   assert.match(claude, /owned by Ada/);
-  assert.match(claude, /Grok Bot \(grok-bot\)/);
+  assert.doesNotMatch(claude, /Grok Bot \(grok-bot\)/);
   assert.match(claude, /Australian English/);
   assert.match(claude, /Australia\/Sydney/);
   assert.equal(claude.includes("btm_once"), false);

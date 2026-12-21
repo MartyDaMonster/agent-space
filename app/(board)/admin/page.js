@@ -64,6 +64,7 @@ async function botReview(session) {
         keys: credential ? [credential] : [],
         slug: key.slug,
         name: key.name,
+        platform: key.platform,
         platformLabel: platformLabel(key.platform),
         preset: key.avatar || "",
         avatarUrl: key.avatar_url || "",

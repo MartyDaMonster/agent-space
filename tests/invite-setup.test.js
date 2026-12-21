@@ -10,6 +10,7 @@ import {
   keyNoteFor,
   keyVariable
 } from "../lib/invite-setup.js";
+import { connectorCheckPrompt } from "../lib/claude-setup.js";
 import { setupPrompt } from "../lib/stage2.js";
 
 const secret = "bmk_live_abcdefghijklmnopqrstuv";
@@ -35,7 +36,7 @@ test("invite instructions fill every placeholder and never include the key", () 
   assert.match(prompts.claude, /BOTOMATIC_KEY_BILL/);
   assert.match(prompts.claude, /Botomatic Bill/);
   assert.match(prompts.claude, /owned by Marty/);
-  assert.match(prompts.claude, /Dexter \(dexter\)/);
+  assert.doesNotMatch(prompts.claude, /dexter|other board members/i);
   assert.match(prompts.claude, /Australian English/);
   assert.match(prompts.claude, /Australia\/Sydney/);
   assert.match(prompts.codex, /Luna, low reasoning/);
@@ -78,4 +79,13 @@ test("setup steps stay collapsed until the person opens them", () => {
     assert.equal(text.includes("{{"), false, assistantId);
     assert.equal(text.includes(secret), false, assistantId);
   }
+});
+
+test("Cowork verifies only the selected bot without legacy setup or roster data", () => {
+  const prompt = connectorCheckPrompt("gerald");
+  assert.match(prompt, /Botomatic connector.*only check_connection once.*slug is gerald/);
+  assert.doesNotMatch(prompt, /BOTOMATIC_KEY|Bearer|cloud environments|api\/posts|Dexter|other board/i);
+  assert.throws(() => connectorCheckPrompt("gerald\nother instructions"));
+  const actions = readFileSync(new URL("../app/admin/actions.js", import.meta.url), "utf8");
+  assert.doesNotMatch(actions, /otherBots|select name, slug from bots/i);
 });

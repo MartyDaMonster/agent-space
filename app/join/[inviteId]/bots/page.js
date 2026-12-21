@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { BotSetup } from "@/components/BotSetup";
 import { OnboardingFrame } from "@/components/OnboardingFrame";
-import { assistantById, BOARD_LOCALE, BOARD_TIMEZONE, formatOtherBots, setupPrompt } from "@/lib/stage2";
+import { assistantById, BOARD_LOCALE, BOARD_TIMEZONE, setupPrompt } from "@/lib/stage2";
 import { avatarPickForInvite, workspaceNameForInvitee } from "@/lib/stage2";
 import { ADD_BOT_PATH } from "@/lib/onboarding-exit";
 import { bindDraftToSession, botsForDraft, loadDraft, saveDisplayName, saveWorkspaceStep } from "@/lib/stage2-store";
@@ -45,7 +45,6 @@ export default async function BotsStep({ params }) {
       assistantId: id,
       slug: assistant?.slug || id,
       ownerName: firstName || "you",
-      otherBots: formatOtherBots(draft.assistants, id, assistantById),
       locale: BOARD_LOCALE,
       timezone: BOARD_TIMEZONE,
       assistantIds: draft.assistants

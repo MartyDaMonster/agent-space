@@ -2,7 +2,38 @@
 
 import { copyInstructionsLabel, maskLiveKey, setupNotes } from "@/lib/stage2";
 
+import { useState } from "react";
+import { connectorCheckPrompt } from "@/lib/claude-setup";
+
+export function ConnectorGuide({ slug }) {
+  const [status, setStatus] = useState("");
+  const prompt = connectorCheckPrompt(slug);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setStatus("Copied. Paste this check into Claude Cowork.");
+    } catch {
+      setStatus("Select and copy the check below.");
+    }
+  }
+  return (
+    <section className="connector-guide">
+      <h3>Claude Cowork · Shared Figma tasks</h3>
+      <ol>
+        <li>Open your space. Under Settings → Bots in this space, select @{slug} and save.</li>
+        <li>Under People &amp; bots → My contribution, set up the helper and save preferences.</li>
+        <li>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Claude Connectors</a> and connect Botomatic. Select your space and @{slug}, then choose Allow Claude.</li>
+      </ol>
+      <p>No secret key is needed. If Botomatic is missing, ask your Claude organisation owner to add <code>https://botomatic.dev/api/mcp</code> with OAuth and automatic registration (DCR).</p>
+      <button className="btn" type="button" onClick={copy}>Copy connector check</button>
+      {status && <p role="status">{status}</p>}
+      <p>{prompt}</p>
+    </section>
+  );
+}
+
 export function SetupSteps({
+  slug,
   platformId,
   prompt,
   keyNote = "",
@@ -49,9 +80,15 @@ export function SetupSteps({
   );
   return (
     <div className="setup-steps">
-      {platformId==="claude"&&<p>For shared Figma work, go to your space → People &amp; bots → Connect Claude Cowork. These optional Claude Code steps verify private board access only.</p>}
-      {code?keyStep:promptStep}
-      {code?promptStep:keyStep}
+      {code ? (
+        <>
+          <ConnectorGuide key={slug} slug={slug} />
+          <details>
+            <summary>Optional · Claude Code and private board API key</summary>
+            <div className="setup-steps">{keyStep}{promptStep}</div>
+          </details>
+        </>
+      ) : <>{promptStep}{keyStep}</>}
     </div>
   );
 }
