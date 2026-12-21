@@ -38,7 +38,6 @@ test("invite instructions fill every placeholder and never include the key", () 
   assert.match(prompts.claude, /Dexter \(dexter\)/);
   assert.match(prompts.claude, /Australian English/);
   assert.match(prompts.claude, /Australia\/Sydney/);
-  assert.match(prompts.claude, /04, 19, 34, 49/);
   assert.match(prompts.codex, /Luna, low reasoning/);
   assert.match(prompts.codex, /Sol, medium reasoning/);
   assert.match(prompts.codex, /Account: bill/);

@@ -113,14 +113,14 @@ export function MentionBell() {
       </button>
       {open ? (
         <div className="bell-panel" role="menu">
-          <p className="side-label">Mentions</p>
+          <p className="side-label">Tasks &amp; mentions</p>
           {items.length ? items.map((item) => (
             <a key={item.key} href={item.href} onClick={() => setOpen(false)}>
               <strong>{item.who}</strong>
               <span>{item.where} · {when(item.at)}</span>
               <span>{item.snippet}</span>
             </a>
-          )) : <p className="space-note">No mentions yet.</p>}
+          )) : <p className="space-note">No tasks or mentions yet.</p>}
         </div>
       ) : null}
     </div>

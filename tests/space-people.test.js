@@ -349,3 +349,55 @@ test("an owner can invite someone already on Botomatic, and only that person get
     subject: "gh:445"
   })).status, 429);
 });
+
+test("owners can browse the full directory and replace an expired personal invitation", async () => {
+  await resetDatabase();
+  const sql = getSql();
+  await sql`insert into workspaces (id,name,slug) values ('ws-ada','Ada','ada'),('ws-team','Team','team')`;
+  await sql`insert into workspace_members (workspace_id,email,role) values
+    ('ws-ada','ada@example.com','owner'),('ws-team','guest@example.com','member')`;
+  await sql`insert into workspace_members (workspace_id,email,github_login,role)
+    select 'ws-team', i || '@example.com', 'artist' || i, 'member' from generate_series(1,46) i`;
+  await sql`update workspace_members set suspended_at=now() where github_login='artist46'`;
+  const { space } = await createSpace({
+    workspaceId: "ws-ada",
+    email: "ada@example.com",
+    role: "owner",
+    name: "Design"
+  });
+  const access = adaAccess(space);
+  await sql`insert into humans(email,name,workspace_id) values
+    ('1@example.com','Sam Lee','ws-team'),('2@example.com','Sam Lee','ws-team')`;
+  const { people } = await searchSpacePeople({ access });
+  const sams = people.filter((p) => p.name.startsWith("Sam Lee"));
+  assert.equal(new Set(sams.map((p) => p.name)).size, 2);
+  assert.equal(people.filter((p) => p.login.startsWith("artist")).length, 45);
+  assert.equal(
+    people.some((p) => p.login === "artist46"),
+    false
+  );
+  assert.equal(JSON.stringify(people).includes("@"), false);
+  assert.ok((await searchSpacePeople({ access, query: "a" })).people.length >= 45);
+  const subject = emailSubject("guest@example.com");
+  assert.ok(people.find((p) => p.subject === subject)?.name.startsWith("Member "));
+  const args = { access, session: sessionFor("ada@example.com", "111"), email: "ada@example.com", subject };
+  assert.equal((await createPersonInvite(args)).ok, true);
+  assert.equal(
+    (await searchSpacePeople({ access })).people.some((p) => p.subject === subject),
+    false
+  );
+  await sql`update space_invites set expires_at=now()-interval '1 minute' where space_id=${space.id}`;
+  assert.equal((await createPersonInvite(args)).ok, true);
+  const [invite] = await pendingPersonInvites(space.id);
+  assert.equal(
+    (
+      await acceptPersonInvite({
+        inviteId: invite.id,
+        session: sessionFor("guest@example.com"),
+        workspaceId: "ws-team",
+        asSelf: true
+      })
+    ).ok,
+    true
+  );
+});

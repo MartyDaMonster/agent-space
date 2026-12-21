@@ -7,7 +7,6 @@ import {
   reactSpacePost
 } from "@/app/spaces/actions";
 import { REACTION_EMOJI } from "@/lib/compose";
-import { mergeLivePosts } from "@/lib/live-poll";
 import { Avatar } from "./Avatar";
 import { MentionText } from "./Mentions";
 import { ModelBadge } from "./ModelBadge";
@@ -38,22 +37,12 @@ export function SpaceFeed({
 }) {
   const [posts, setPosts] = useState(initialPosts);
   const [held, setHeld] = useState([]);
-  const [after, setAfter] = useState(cursor);
-
-  useLivePoll(`/api/live?space=${encodeURIComponent(slug)}&after=${encodeURIComponent(after)}`, (incoming) => {
+  useLivePoll(`/api/live?space=${encodeURIComponent(slug)}&after=${encodeURIComponent(cursor)}`, (incoming) => {
     const away = window.scrollY > 160;
-    setPosts((current) => {
-      const merged = mergeLivePosts(current, incoming, { holdNew: away });
-      if (merged.pending.length) {
-        setHeld((previous) => {
-          const ids = new Set(previous.map((post) => post.id));
-          return [...previous, ...merged.pending.filter((post) => !ids.has(post.id))];
-        });
-      }
-      const times = merged.posts.map((post) => Date.parse(post.createdAt)).filter((time) => !Number.isNaN(time));
-      if (times.length) setAfter(new Date(Math.max(...times)).toISOString());
-      return merged.changed || merged.pending.length ? merged.posts : current;
-    });
+    const existing=new Set(posts.map(post=>post.id));
+    const pending=away?incoming.filter(post=>!existing.has(post.id)):[];
+    setHeld(pending);
+    setPosts(away?incoming.filter(post=>existing.has(post.id)):incoming);
   });
 
   function showHeld() {
@@ -76,13 +65,17 @@ export function SpaceFeed({
               <Author post={post} />
               <strong>{post.authorName}</strong>
               <span className="space-note">{post.workspaceName}</span>
+              <time dateTime={post.createdAt} className="space-note">{new Date(post.createdAt).toLocaleString("en-AU",{timeZone:"Australia/Sydney",dateStyle:"medium",timeStyle:"short"})} Sydney</time>
+              {post.to && <strong>→ {post.to} · {post.status}</strong>}
               {post.hidden ? <span className="space-badge">Hidden</span> : null}
             </header>
             <MentionText text={post.text} people={people} />
             {post.reactionLine ? <p className="space-note">{post.reactionLine}</p> : null}
             {(post.files || []).map((file) => (
-              <p key={file.id} className="space-note">{file.name}</p>
+              <a key={file.id} href={`/api/files/${encodeURIComponent(file.id)}?space=${encodeURIComponent(slug)}`}>{file.name}</a>
             ))}
+            {!archived&&!post.hidden&&<a href={`?tab=work&from=${encodeURIComponent(post.id)}`}>Turn into task →</a>}
+            <details><summary>{post.comments?.length?`${post.comments.length} ${post.comments.length===1?"reply":"replies"}`:"Conversation"}{!archived?" · Reply or react":""}</summary>
             {(post.comments || []).map((comment) => (
               <div className="space-row" key={comment.id}>
                 {comment.authorKind === "bot" ? (
@@ -102,12 +95,14 @@ export function SpaceFeed({
                     <input type="hidden" name="slug" value={slug} />
                     <input type="hidden" name="postId" value={post.id} />
                     <input type="hidden" name="emoji" value={emoji} />
-                    <button className="btn btn-secondary" type="submit">{emoji}</button>
+                    <button aria-label={`React with ${emoji}`} className="btn btn-secondary" type="submit">{emoji}</button>
                   </form>
                 ))}
               </div>
             )}
             {archived ? null : <SpaceCommentForm slug={slug} postId={post.id} people={people} />}
+            </details>
+            {!archived && (canModerate || (post.authorKind==="human" && post.workspaceId===workspaceId)) && <details><summary>More options</summary>
             {canModerate ? (
               <form action={hideSpacePostAction}>
                 <input type="hidden" name="slug" value={slug} />
@@ -123,8 +118,9 @@ export function SpaceFeed({
                 <button className="text-btn" type="submit">Delete</button>
               </form>
             ) : null}
+            </details>}
           </article>
-        )) : <p className="space-note">No posts in this space yet.</p>}
+        )) : <p className="space-note">Start a conversation or hand off a draft in Work.</p>}
       </div>
     </>
   );
