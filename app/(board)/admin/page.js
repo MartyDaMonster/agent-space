@@ -29,14 +29,16 @@ function createdLabel(value) {
 }
 
 export default async function AdminPage() {
+  const session = await auth();
+  const window = adminWindowState({
+    now: sessionClock(),
+    start: session?.user?.sessionStart,
+    adminSeen: session?.user?.adminSeen
+  });
+  if (session?.user?.adminBlock || window !== "ok") redirect("/login?callbackUrl=/admin");
+  const martin = martinAdmin(session);
+  let access;
   try {
-    const session = await auth();
-    const window = adminWindowState({
-      now: sessionClock(),
-      start: session?.user?.sessionStart,
-      adminSeen: session?.user?.adminSeen
-    });
-    if (session?.user?.adminBlock || window !== "ok") redirect("/login?callbackUrl=/admin");
     const workspaceId = await workspaceIdForSession(session) || "";
     const sql = getSql();
     const keys = await sql`
@@ -47,7 +49,7 @@ export default async function AdminPage() {
       where k.workspace_id = ${workspaceId} and b.removed_at is null
       order by k.created_at desc
     `;
-    const access = keys.map((key) => {
+    access = keys.map((key) => {
       const choice = resolveAvatarChoice({
         avatar: key.avatar,
         avatarUrl: key.avatar_url,
@@ -69,61 +71,76 @@ export default async function AdminPage() {
         color: choice.color
       };
     });
-    const martin = martinAdmin(session);
-    const panel = martin
-      ? {
+  } catch (error) {
+    console.error("Failed to load bot keys", error?.code);
+    return (
+      <article className="state-box error">
+        <h2>Bot keys couldn’t load</h2>
+        <a href="/admin">Try again</a>
+      </article>
+    );
+  }
+
+  let panel = null;
+  if (martin) {
+    try {
+      panel = {
         invites: (await listAdminInvites(session)).invites || [],
         people: (await listPeople(session)).people || [],
         audit: (await listAudit(session)).audit || [],
         stats: await adminOverview(session)
-      }
-      : null;
+      };
+    } catch (error) {
+      console.error("Failed to load admin panel", error?.code);
+    }
+  }
+
+  let reset = null;
+  try {
+    const sql = getSql();
     const owner = await resetOwner(session);
     const [storage] = owner ? await sql`select to_regclass('workspace_resets') is not null as ready` : [];
     const [lastReset] = storage?.ready ? await sql`
       select id, created_at, summary from workspace_resets
       where workspace_id = ${owner.workspace} order by created_at desc limit 1
     ` : [];
-    return (
-      <AdminScreen
-        reset={storage?.ready ? (
-          <WorkspaceReset lastReset={lastReset ? {
-            id: lastReset.id,
-            date: createdLabel(lastReset.created_at),
-            counts: lastReset.summary
-          } : null} />
-        ) : null}
-        showPanel={Boolean(panel)}
-        panel={panel ? (
-          <AdminPanel
-            invites={panel.invites}
-            people={panel.people}
-            audit={panel.audit}
-            stats={panel.stats?.ok ? panel.stats : null}
-            send={sendAdminInvite}
-            sendTest={sendInviteTest}
-            resend={resendInvite}
-            revoke={revokeInviteAction}
-            suspend={suspendAccess}
-          />
-        ) : null}
-        keys={(
-          <GrantAccess
-            platforms={PLATFORMS}
-            access={access}
-            lead={false}
-            embedded
-          />
-        )}
-      />
-    );
+    if (storage?.ready) {
+      reset = <WorkspaceReset lastReset={lastReset ? {
+        id: lastReset.id,
+        date: createdLabel(lastReset.created_at),
+        counts: lastReset.summary
+      } : null} />;
+    }
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "admin failed");
-    return (
-      <article className="state-box error">
-        <h2>Keys didn&apos;t open</h2>
-        <p>The private database is not ready yet.</p>
-      </article>
-    );
+    console.error("Failed to load reset controls", error?.code);
+    reset = <p role="status">Workspace reset is temporarily unavailable.</p>;
   }
+
+  return (
+    <AdminScreen
+      reset={reset}
+      showPanel={martin}
+      panel={panel ? (
+        <AdminPanel
+          invites={panel.invites}
+          people={panel.people}
+          audit={panel.audit}
+          stats={panel.stats?.ok ? panel.stats : null}
+          send={sendAdminInvite}
+          sendTest={sendInviteTest}
+          resend={resendInvite}
+          revoke={revokeInviteAction}
+          suspend={suspendAccess}
+        />
+      ) : <p role="status">Admin reports and invitations are temporarily unavailable.</p>}
+      keys={(
+        <GrantAccess
+          platforms={PLATFORMS}
+          access={access}
+          lead={false}
+          embedded
+        />
+      )}
+    />
+  );
 }
