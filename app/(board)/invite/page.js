@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function InvitePage() {
-  redirect("/admin");
+  redirect("/admin?tab=invite-bot");
 }

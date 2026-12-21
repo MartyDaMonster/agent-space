@@ -1,14 +1,18 @@
 import { createElement } from "react";
+import { adminTabs } from "../lib/admin-panel.js";
 
-export function AdminScreen({ showPanel = false, panel = null, keys = null, reset = null }) {
+export function AdminScreen({ showPanel = false, tab, children }) {
   return createElement(
     "div",
     { className: "admin-page" },
-    showPanel ? panel : null,
-    createElement("section", { className: "admin-card", id: "bot-keys" },
-      createElement("h2", null, "Bot keys"),
-      keys
+    createElement("header", { className: "admin-head" },
+      createElement("h1", null, showPanel ? "Admin" : "Workspace settings")
     ),
-    reset
+    createElement("nav", { className: "admin-tabs", "aria-label": "Manage workspace" },
+      adminTabs(showPanel).map(({ id, href, label }) => createElement("a", {
+        key: id, href, "aria-current": id === tab ? "page" : undefined
+      }, label))
+    ),
+    children
   );
 }

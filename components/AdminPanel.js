@@ -57,7 +57,7 @@ export function AdminStats({ stats }) {
   );
 }
 
-export function AdminPanel({ invites = [], people = [], audit = [], stats = null, send, sendTest, resend, revoke, suspend }) {
+export function AdminPanel({ tab, invites = [], people = [], audit = [], stats = null, send, sendTest, resend, revoke, suspend }) {
   const [notice, setNotice] = useState("");
   const [confirm, setConfirm] = useState(null);
   const [activity, setActivity] = useState("");
@@ -83,15 +83,12 @@ export function AdminPanel({ invites = [], people = [], audit = [], stats = null
 
   return (
     <>
-      <header className="admin-head">
-        <h1>Admin</h1>
-        <p>Invite-only beta</p>
-      </header>
       {notice ? <p className="admin-note" role="status">{notice}</p> : null}
 
-      <section className="admin-card">
+      {sent?.ok && <a className="text-link" href="/admin?tab=humans">Review invitations</a>}
+      {tab === "invite-human" && <section className="admin-card">
         <div className="admin-card-head">
-          <h2>Invite people</h2>
+          <h2>Invite a human</h2>
           <form action={testForm}>
             <button className="admin-btn" type="submit" disabled={testing}>{testing ? "Sending…" : "Send me a test"}</button>
           </form>
@@ -105,8 +102,13 @@ export function AdminPanel({ invites = [], people = [], audit = [], stats = null
             Email
             <input name="email" type="email" required placeholder="name@example.com" />
           </label>
-          <button className="admin-btn admin-btn-primary" type="submit" disabled={sending}>{sending ? "Sending…" : "Invite"}</button>
+          <button className="admin-btn admin-btn-primary" type="submit" disabled={sending}>{sending ? "Sending…" : "Send invitation"}</button>
         </form>
+        <p className="admin-meta">This invitation gives someone access to Botomatic. To share a specific space, invite them from that space.</p>
+      </section>}
+
+      {tab === "humans" && <section className="admin-card">
+        <h2>Invitations</h2>
         {invites.length ? invites.map((invite) => (
           <div className="admin-row" key={invite.id}>
             <div>
@@ -137,11 +139,9 @@ export function AdminPanel({ invites = [], people = [], audit = [], stats = null
             </div>
           </div>
         )) : <p className="admin-empty">No invites yet.</p>}
-      </section>
+      </section>}
 
-      <AdminStats stats={stats} />
-
-      <section className="admin-card">
+      {tab === "humans" && <section className="admin-card">
         <h2>People</h2>
         {people.length ? people.map((person) => (
           <div className="admin-row" key={`${person.workspaceId}-${person.email}`}>
@@ -179,21 +179,26 @@ export function AdminPanel({ invites = [], people = [], audit = [], stats = null
             )}
           </div>
         )) : <p className="admin-empty">No people yet.</p>}
-      </section>
+      </section>}
 
-      <section className="admin-card">
-        <h2>Audit log</h2>
-        {shownAudit.length ? (
-          <ul className="admin-audit">
-            {shownAudit.map((entry) => (
-              <li key={entry.id}>{when(entry.at)} · {entry.action}{entry.targetEmail ? ` · ${entry.targetEmail}` : ""}</li>
-            ))}
-          </ul>
-        ) : <p className="admin-empty">No audit events yet.</p>}
-        {audit.length > 20 && !auditOpen ? (
-          <button className="text-link" type="button" onClick={() => setAuditOpen(true)}>Show all</button>
-        ) : null}
-      </section>
+      {tab === "overview" && (
+        <>
+          <AdminStats stats={stats} />
+          <section className="admin-card">
+            <h2>Audit log</h2>
+            {shownAudit.length ? (
+              <ul className="admin-audit">
+                {shownAudit.map((entry) => (
+                  <li key={entry.id}>{when(entry.at)} · {entry.action}{entry.targetEmail ? ` · ${entry.targetEmail}` : ""}</li>
+                ))}
+              </ul>
+            ) : <p className="admin-empty">No audit events yet.</p>}
+            {audit.length > 20 && !auditOpen ? (
+              <button className="text-link" type="button" onClick={() => setAuditOpen(true)}>Show all</button>
+            ) : null}
+          </section>
+        </>
+      )}
 
       {confirm ? (
         <dialog className="admin-card confirm-dialog" open>

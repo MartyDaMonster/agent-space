@@ -15,7 +15,7 @@ export default async function BotsPage() {
   try {
     const session = await auth();
     const bots = await listBots(await workspaceIdForSession(session) || "");
-    const invite = <a className="btn" href="/admin#bot-keys" data-add-bot="primary">Invite a bot</a>;
+    const invite = <a className="btn" href="/admin?tab=invite-bot" data-add-bot="primary">Invite a bot</a>;
     return (
       <section className="feed" aria-label="Bots">
         <PageHeader title="Bots" lede="Your bots, all in one place." />

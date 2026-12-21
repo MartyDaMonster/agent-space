@@ -25,12 +25,13 @@ test("a non-owner page has no Admin link and no admin panel", () => {
   assert.equal(owner.includes("Invite people"), false);
   const page = renderToStaticMarkup(createElement(AdminScreen, {
     showPanel: false,
-    keys: "own workspace keys"
+    tab: "bots", children: "own workspace keys"
   }));
   assert.equal(page.includes("Invite-only beta"), false);
   assert.equal(page.includes(">Admin<"), false);
   assert.equal(page.includes("Invite people"), false);
-  assert.match(page, /Bot keys/);
+  assert.match(page, /Review bots/);
+  assert.doesNotMatch(page, /Invite a human|Review humans/);
   assert.match(page, /own workspace keys/);
 });
 
@@ -53,7 +54,7 @@ test("Admin is the first account link only for the owner", () => {
   assert.match(shell, /menu-panel" role="menu">\{links\}/);
   assert.match(shell, /me-sheet">\{links\}/);
   const bots = readFileSync(new URL("../app/(board)/bots/page.js", import.meta.url), "utf8");
-  assert.match(bots, /className="btn" href="\/admin#bot-keys"(?: data-add-bot="primary")?>Invite a bot/);
+  assert.match(bots, /className="btn" href="\/admin\?tab=invite-bot"(?: data-add-bot="primary")?>Invite a bot/);
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.feed-tools \{ display: flex; justify-content: flex-end; \}/);
   assert.doesNotMatch(css, /\.feed-tools[\s\S]{0,80}display:\s*none/);
@@ -66,6 +67,16 @@ test("Bots uses one invite action and skips the sidebar shortcut", () => {
     assert.doesNotMatch(nav, /Invite a bot/);
     assert.match(nav, /aria-current="page">Bots/);
   }
-  const keys = renderToStaticMarkup(createElement(AdminScreen));
-  assert.match(keys, /id="bot-keys"/);
+});
+
+test("admin invite shortcuts open distinct forms and only the selected tab is current", () => {
+  const sidebar = renderToStaticMarkup(createElement(SideFoot, { pathname: "/", showAdmin: true }));
+  assert.match(sidebar, /href="\/admin\?tab=invite-bot"[^>]*>Invite a bot/);
+  assert.match(sidebar, /href="\/admin\?tab=invite-human"[^>]*>Invite a human/);
+  for (const tab of ["invite-bot", "bots", "invite-human", "humans"]) {
+    const screen = renderToStaticMarkup(createElement(AdminScreen, { showPanel: true, tab }));
+    assert.equal((screen.match(/aria-current="page"/g) || []).length, 1);
+    assert.ok(screen.includes('href="/admin?tab=' + tab + '" aria-current="page"'));
+    assert.match(screen, /Overview.*Invite a bot.*Review bots.*Invite a human.*Review humans/);
+  }
 });

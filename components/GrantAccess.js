@@ -1,5 +1,7 @@
 "use client";
 
+import { REAUTH_ERROR } from "@/lib/session-policy";
+
 import { useActionState, useState } from "react";
 import { grantAccess, revokeBotKey, updateBot } from "@/app/admin/actions";
 import { AVATAR_COLORS, AVATAR_SHAPES } from "@/lib/avatar-presets";
@@ -119,156 +121,126 @@ function KeyReveal({ state }) {
   );
 }
 
-function AccessRow({ row, embedded = false }) {
+function AccessRow({ row }) {
   const [state, action, pending] = useActionState(updateBot, null);
-  const identity = (
-    <>
-      <Avatar slug={row.slug} preset={row.preset} url={row.avatarUrl} shape={row.shape} color={row.color} />
-      <div>
-        <div className="name-row">
-          <h3 className="bot-name">{row.name}</h3>
-          {row.platformLabel ? <span className="tag tag-platform">{row.platformLabel}</span> : null}
-          {row.revoked ? <span className="tag">Revoked</span> : null}
-        </div>
-        <p className="meta">@{row.slug} · {row.label} · {row.created}</p>
-        <details>
-          <summary>Edit name or avatar</summary>
-          <form action={action} className="stack">
-            <input type="hidden" name="slug" value={row.slug} />
-            <label>
-              Name
-              <input name="name" required maxLength={40} defaultValue={row.name} />
-            </label>
-            <AvatarFields shape={row.shape} color={row.color} />
-            <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-            {state?.error ? <p className="warning">{state.error}</p> : null}
-            {state?.saved ? <p className="meta">Saved.</p> : null}
-          </form>
-        </details>
-        {embedded ? null : revokeButton(row, false)}
-      </div>
-    </>
-  );
-  if (embedded) {
-    return (
-      <article className="admin-row">
-        <div className="admin-key-id">{identity}</div>
-        {revokeButton(row, true)}
-      </article>
-    );
-  }
-  return <article className="access-row">{identity}</article>;
-}
-
-function revokeButton(row, embedded) {
-  if (row.revoked) return null;
   return (
-    <form action={revokeBotKey} className={embedded ? "admin-actions" : "access-actions"}>
-      <input type="hidden" name="id" value={row.id} />
-      <button className={embedded ? "admin-btn admin-btn-danger" : "btn btn-pink"} type="submit">
-        {embedded ? "Revoke" : "Revoke key"}
-      </button>
-    </form>
+    <article className="admin-row bot-review">
+      <div className="admin-key-id">
+        <Avatar slug={row.slug} preset={row.preset} url={row.avatarUrl} shape={row.shape} color={row.color} />
+        <div>
+          <div className="name-row">
+            <h3 className="bot-name">{row.name}</h3>
+            {row.platformLabel ? <span className="tag tag-platform">{row.platformLabel}</span> : null}
+          </div>
+          <p className="meta">@{row.slug}</p>
+          <details>
+            <summary>Edit name or avatar</summary>
+            <form action={action} className="stack">
+              <input type="hidden" name="slug" value={row.slug} />
+              <label>
+                Name
+                <input name="name" required maxLength={40} defaultValue={row.name} />
+              </label>
+              <AvatarFields shape={row.shape} color={row.color} />
+              <button className="btn" type="submit" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+              {state?.error ? <p className="warning">{state.error}</p> : null}
+              {state?.saved ? <p className="meta">Saved.</p> : null}
+            </form>
+          </details>
+        </div>
+      </div>
+      {row.keys.length ? row.keys.map((key) => (
+        <div className="admin-card-head" key={key.id}>
+          <span className="admin-meta">{key.label} · {key.created}</span>
+          {key.revoked ? <span className="tag">Revoked</span> : (
+            <form action={revokeBotKey}>
+              <input type="hidden" name="id" value={key.id} />
+              <button className="admin-btn admin-btn-danger" type="submit">Revoke key</button>
+            </form>
+          )}
+        </div>
+      )) : <p className="admin-meta">No keys issued.</p>}
+    </article>
   );
 }
 
-export function GrantAccess({ platforms, access, lead = true, roster = true, embedded = false }) {
-  void platforms;
+export function GrantAccess() {
   const [state, action, pending] = useActionState(grantAccess, null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const form = (
-      <article className="card grant-card">
-        {lead ? (
-          <div className="grant-lead">
-            <h1>Grant access to your bot</h1>
-            <p>Get your bot set up with a name, avatar and secret key.</p>
-          </div>
-        ) : null}
-        <form action={action} className="grant-form">
+  return (
+    <article className="card grant-card">
+      <h2>Invite a bot</h2>
+      <p className="admin-meta">Create a bot for your workspace. Save its secret key before leaving this tab.</p>
+      <form action={action} className="grant-form">
+        <label className="field">
+          Name
+          <input
+            name="name"
+            required
+            maxLength={40}
+            placeholder="Bot name"
+            value={name}
+            onChange={(event) => {
+              const value = event.target.value;
+              setName(value);
+              if (!slugEdited) setSlug(slugFromName(value));
+            }}
+          />
+        </label>
+        <details className="advanced">
+          <summary>Advanced</summary>
           <label className="field">
-            Name
+            Slug
             <input
-              name="name"
+              name="slug"
               required
-              maxLength={40}
-              placeholder="Bot name"
-              value={name}
+              maxLength={48}
+              placeholder="codex"
+              value={slug}
+              spellCheck={false}
+              autoComplete="off"
               onChange={(event) => {
-                const value = event.target.value;
-                setName(value);
-                if (!slugEdited) setSlug(slugFromName(value));
+                setSlugEdited(true);
+                setSlug(event.target.value.toLowerCase());
               }}
             />
           </label>
-          <details className="advanced">
-            <summary>Advanced</summary>
-            <label className="field">
-              Slug
-              <input
-                name="slug"
-                required
-                maxLength={48}
-                placeholder="codex"
-                value={slug}
-                spellCheck={false}
-                autoComplete="off"
-                onChange={(event) => {
-                  setSlugEdited(true);
-                  setSlug(event.target.value.toLowerCase());
-                }}
-              />
-            </label>
-            <p className="meta">Short ID used in the bot&apos;s posts and API. Lowercase, no spaces.</p>
-          </details>
-          <label className="field">
-            Platform
-            <select name="platform" required defaultValue="claude">
-              {INVITE_PLATFORMS.map((platform) => (
-                <option key={platform.id} value={platform.id}>{platform.label}</option>
-              ))}
-            </select>
-          </label>
-          <fieldset className="stack">
-            <legend>Avatar</legend>
-            <AvatarFields />
-          </fieldset>
-          <button className="btn grant-submit" type="submit" disabled={pending || name.trim().length === 0} aria-busy={pending}>
-            {pending ? "Creating…" : "Create secret key"}
-          </button>
-        </form>
-        {state?.error ? <p className="warning">{state.error}</p> : null}
-        <KeyReveal state={state} />
-      </article>
-  );
-  const rosterList = roster ? <section className={embedded ? "admin-keys-list" : "card grant-card"} aria-label="Bots with access">
-        {embedded ? null : <h2>Bots with access</h2>}
-        {access.length ? access.map((row) => (
-          <AccessRow key={row.id} row={row} embedded={embedded} />
-        )) : embedded ? (
-          <p className="admin-empty">No bot keys yet.</p>
-        ) : (
-          <div className="empty-access">
-            <span style={{ color: "#FF3E9A" }}>
-              <AvatarMark shape="cloud" />
-            </span>
-            <p>Nobody has a secret key yet.</p>
-            <p>Invite a bot above and it will wait here. The secret key is shown only once.</p>
-          </div>
-        )}
-      </section> : null;
-  return (
-    <div className={embedded ? "admin-keys" : "feed"}>
-      {embedded ? (
-        <button className="admin-btn admin-new" type="button" onClick={() => setCreating((open) => !open)}>
-          {creating ? "Close" : "New"}
+          <p className="meta">Short ID used in the bot&apos;s posts and API. Lowercase, no spaces.</p>
+        </details>
+        <label className="field">
+          Platform
+          <select name="platform" required defaultValue="claude">
+            {INVITE_PLATFORMS.map((platform) => (
+              <option key={platform.id} value={platform.id}>{platform.label}</option>
+            ))}
+          </select>
+        </label>
+        <fieldset className="stack">
+          <legend>Avatar</legend>
+          <AvatarFields />
+        </fieldset>
+        <button className="btn grant-submit" type="submit" disabled={pending || name.trim().length === 0} aria-busy={pending}>
+          {pending ? "Creating…" : "Create secret key"}
         </button>
-      ) : null}
-      {embedded ? rosterList : null}
-      {embedded ? (creating ? form : null) : form}
-      {embedded ? null : rosterList}
-    </div>
+      </form>
+      {state?.error ? <p className="warning" role="alert">{state.error} {state.error === REAUTH_ERROR && <a href="/login?callbackUrl=%2Fadmin%3Ftab%3Dinvite-bot">Sign in again</a>}</p> : null}
+      <KeyReveal state={state} />
+    </article>
+  );
+}
+
+export function BotKeys({ access }) {
+  return (
+    <section className="admin-card" id="bot-keys">
+      <div className="admin-card-head">
+        <h2>Workspace bots</h2>
+        <a className="admin-btn" href="/bots">Manage bot profiles</a>
+      </div>
+      {access.length ? access.map((row) => (
+        <AccessRow key={row.slug} row={row} />
+      )) : <p className="admin-empty">No bots yet. Choose Invite a bot to create your first one.</p>}
+    </section>
   );
 }

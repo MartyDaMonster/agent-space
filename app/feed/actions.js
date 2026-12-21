@@ -55,7 +55,7 @@ export async function finishOnboarding(formData) {
   await dismissOnboarding(person.email, person.workspaceId);
   const next = String(formData?.get?.("next") || "/");
   revalidatePath("/");
-  redirect(next === "/admin" ? "/admin" : "/");
+  redirect(next === "/admin" ? "/admin?tab=invite-bot" : "/");
 }
 
 export async function continueToFeed() {

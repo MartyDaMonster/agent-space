@@ -43,7 +43,7 @@ export async function sendInviteTest() {
   return pacedInvite((session) => sendAdminTestEmail(session, { origin: requestOrigin() }));
 }
 
-export async function resendInvite(formData) {
+export async function resendInvite(_previous, formData) {
   return pacedInvite((session) => resendAdminInvite(session, String(formData.get("inviteId") || ""), {
     origin: requestOrigin()
   }));
