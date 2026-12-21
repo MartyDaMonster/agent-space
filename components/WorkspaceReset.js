@@ -2,13 +2,24 @@
 import { useActionState } from "react";
 import { workspaceResetAction } from "@/app/admin/reset";
 
-export function WorkspaceReset() {
+export function WorkspaceReset({ lastReset }) {
   const [plan, action, pending] = useActionState(workspaceResetAction, null);
   const c = plan?.counts;
   const empty = c && !Object.values(c).some(Boolean);
   return (
     <section className="admin-card workspace-reset" id="reset">
       <h2>Reset workspace</h2>
+      {lastReset && !plan?.done && (
+        <details>
+          <summary>Last reset · {lastReset.date}</summary>
+          <p>
+            Archived {lastReset.counts.spaces} spaces, {lastReset.counts.projects} projects and{" "}
+            {lastReset.counts.posts} private posts. Retired {lastReset.counts.bots} bots and revoked{" "}
+            {lastReset.counts.keys} keys.
+          </p>
+          <p className="space-note">Backup reference · {lastReset.id}</p>
+        </details>
+      )}
       {plan?.done ? (
         <div role="status">
           <p>Reset complete. The database backup was verified. Your team can still sign in.</p>

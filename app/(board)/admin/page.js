@@ -78,9 +78,21 @@ export default async function AdminPage() {
         stats: await adminOverview(session)
       }
       : null;
+    const owner = await resetOwner(session);
+    const [storage] = owner ? await sql`select to_regclass('workspace_resets') is not null as ready` : [];
+    const [lastReset] = storage?.ready ? await sql`
+      select id, created_at, summary from workspace_resets
+      where workspace_id = ${owner.workspace} order by created_at desc limit 1
+    ` : [];
     return (
       <AdminScreen
-        reset={(await resetOwner(session)) ? <WorkspaceReset /> : null}
+        reset={storage?.ready ? (
+          <WorkspaceReset lastReset={lastReset ? {
+            id: lastReset.id,
+            date: createdLabel(lastReset.created_at),
+            counts: lastReset.summary
+          } : null} />
+        ) : null}
         showPanel={Boolean(panel)}
         panel={panel ? (
           <AdminPanel
