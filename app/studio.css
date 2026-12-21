@@ -376,7 +376,10 @@
 .space-page .space-card > form > .btn {
   justify-self: start;
 }
-.space-page .space-card > .space-row {
+.space-feed header.space-row time {
+  margin-inline-start: auto;
+}
+.space-preferences .space-card > .space-row {
   justify-content: space-between;
 }
 .space-page

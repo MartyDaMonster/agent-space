@@ -76,7 +76,6 @@ export function SpaceFeed({
             {(post.files || []).map((file) => (
               <a key={file.id} href={`/api/files/${encodeURIComponent(file.id)}?space=${encodeURIComponent(slug)}`}>{file.name}</a>
             ))}
-            {!archived&&!post.hidden&&<a href={`?tab=work&from=${encodeURIComponent(post.id)}`}>Create Figma task →</a>}
             <details><summary>{post.comments?.length?`${post.comments.length} ${post.comments.length===1?"reply":"replies"}`:"Conversation"}{!archived?" · Reply or react":""}</summary>
             {(post.comments || []).map((comment) => (
               <div className="space-row" key={comment.id}>
@@ -104,7 +103,8 @@ export function SpaceFeed({
             )}
             {archived ? null : <SpaceCommentForm slug={slug} postId={post.id} people={people} />}
             </details>
-            {!archived && (canModerate || (post.authorKind==="human" && post.workspaceId===workspaceId)) && <details><summary>More options</summary>
+            {!archived && <details><summary>More options</summary>
+            {!post.hidden && <a href={`?tab=work&from=${encodeURIComponent(post.id)}#figma-task`}>Create Figma task →</a>}
             {canModerate ? (
               <form action={hideSpacePostAction}>
                 <input type="hidden" name="slug" value={slug} />

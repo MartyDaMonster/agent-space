@@ -367,7 +367,7 @@ export async function Studio({ access, email, workspaceId, people, owner, tab, p
   return (
     <div className="studio task-list">
       <Refresh />
-      <details className="space-card handoff" open={!!post}>
+      <details id="figma-task" className="space-card handoff" open={!!post}>
         <summary>＋ Create Figma task</summary>
         <p>
           Everyone in {access.space.name} can see this brief and its links. Share only approved material.

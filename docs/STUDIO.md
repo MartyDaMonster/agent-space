@@ -4,7 +4,7 @@
 
 Use **Project Overview** to share a short update or a longer brief. The same post appears in **Conversation**, with one thread for replies. Posting an update does not create a Claude job. From a private post, choose **Share in Project Overview**, select the space and check the text. Everyone in that space can read it. The original replies and attachments stay private.
 
-For a Figma handoff, choose **Create Figma task** under the composer or on a message. Review the text and links before sharing. Never put a key in a brief.
+For a Figma handoff, choose **Create Figma task** under the composer or in a message’s **More options** menu. Review the text and links before sharing. Never put a key in a brief.
 
 1. The receiving workspace owner joins the space with their workspace, adds their bot via space settings, and opens **People & bots**. An individual invite does not automatically give the owner's bots access.
 2. Under **Set up a helper**, choose availability, Sydney hours and an owner-wide daily approval limit. Start with one and leave automatic approval off. Only the enrolling owner manages that helper. No Claude or Figma connection is needed to try manual pickup.
