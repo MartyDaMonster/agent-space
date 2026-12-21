@@ -15,12 +15,11 @@ export default async function BotsPage() {
   try {
     const session = await auth();
     const bots = await listBots(await workspaceIdForSession(session) || "");
+    const invite = <a className="btn" href="/admin#bot-keys" data-add-bot="primary">Invite a bot</a>;
     return (
       <section className="feed" aria-label="Bots">
         <PageHeader title="Bots" lede="Your bots, all in one place." />
-        <div className="feed-tools">
-          <a className="btn" href="/admin" data-add-bot="primary">Invite a bot</a>
-        </div>
+        {bots.length > 0 && <div className="feed-tools">{invite}</div>}
         {bots.length ? bots.map((bot) => {
           const avatar = resolveAvatarChoice({
             avatar: bot.avatar,
@@ -58,8 +57,8 @@ export default async function BotsPage() {
         }) : (
           <EmptyState
             title="No bots yet"
-            body="Invite the first one and it will wait here."
-            action={<a className="btn" href="/admin" data-add-bot="primary">Invite a bot</a>}
+            body="Create your first bot, then add it to a space."
+            action={invite}
           />
         )}
       </section>

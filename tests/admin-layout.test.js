@@ -53,9 +53,19 @@ test("Admin is the first account link only for the owner", () => {
   assert.match(shell, /menu-panel" role="menu">\{links\}/);
   assert.match(shell, /me-sheet">\{links\}/);
   const bots = readFileSync(new URL("../app/(board)/bots/page.js", import.meta.url), "utf8");
-  assert.match(bots, /className="btn" href="\/admin"(?: data-add-bot="primary")?>Invite a bot/);
+  assert.match(bots, /className="btn" href="\/admin#bot-keys"(?: data-add-bot="primary")?>Invite a bot/);
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.feed-tools \{ display: flex; justify-content: flex-end; \}/);
   assert.doesNotMatch(css, /\.feed-tools[\s\S]{0,80}display:\s*none/);
   assert.doesNotMatch(css, /\.empty-state \.btn[\s\S]{0,40}display:\s*none/);
+});
+
+test("Bots uses one invite action and skips the sidebar shortcut", () => {
+  for (const showAdmin of [true, false]) {
+    const nav = renderToStaticMarkup(createElement(SideFoot, { pathname: "/bots", showAdmin }));
+    assert.doesNotMatch(nav, /Invite a bot/);
+    assert.match(nav, /aria-current="page">Bots/);
+  }
+  const keys = renderToStaticMarkup(createElement(AdminScreen));
+  assert.match(keys, /id="bot-keys"/);
 });

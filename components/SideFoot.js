@@ -17,7 +17,7 @@ export function SideFoot({ pathname = "/", showAdmin = false, children = null })
     "div",
     { className: "side-foot" },
     children,
-    sidebarLinks(showAdmin).map((link) => createElement(
+    sidebarLinks(showAdmin).filter((link) => pathname !== "/bots" || link.label !== "Invite a bot").map((link) => createElement(
       "a",
       {
         key: link.label,
