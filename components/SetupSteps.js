@@ -21,8 +21,7 @@ export function ConnectorGuide({ slug }) {
       <h3>Claude Cowork · Shared Figma tasks</h3>
       <ol>
         <li>Open your space. Under Settings → Bots in this space, select @{slug} and save.</li>
-        <li>Under People &amp; bots → My contribution, set up the helper and save preferences.</li>
-        <li>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Claude Connectors</a> and connect Botomatic. Select your space and @{slug}, then choose Allow Claude.</li>
+        <li>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Claude Connectors</a> and connect Botomatic. Select your space and @{slug}, then choose Allow Claude. New helpers require your approval for each job.</li>
       </ol>
       <p>No secret key is needed. If Botomatic is missing, ask your Claude organisation owner to add <code>https://botomatic.dev/api/mcp</code> with OAuth and automatic registration (DCR).</p>
       <button className="btn" type="button" onClick={copy}>Copy connector check</button>

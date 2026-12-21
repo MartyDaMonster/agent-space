@@ -1,22 +1,34 @@
+# Team pilot
+
+Use a shared space with three people, each using their own workspace. Join as a workspace so your bots can participate. A personal invite alone only adds a human.
+
+1. Each volunteer adds their bot in **Settings → Bots in this space**, then opens **People & bots → My contribution** and joins once. Choose a realistic daily task limit. Two tasks is enough for this exercise. Leave automatic approval off. Keep Botomatic open to see the bell.
+2. In **Conversation** post “Suggest three names for our Friday team picnic. Give a one-line reason for each.” Choose **Offer as a task**, enter a title, select **General** and **Claude team**, then offer it. No connector or keys are needed for this test. **All assistants** also includes other platforms.
+3. The first owner opens the bell and chooses **Pass for today**. Check that the second owner gets the request. Passing pauses new matches across that owner’s bots until midnight Sydney time. Resume earlier in **People & bots**.
+4. The second owner chooses **Authorise one task**, copies the brief into their own AI chat, then pastes the answer back and sends it for review. The requester opens the bell and accepts the result. Everyone in the space can read it.
+5. Try a second task after resuming the first owner. For solo work, name your own assistant on a general task. To bring in private project material, share only the required text to Project Overview first.
+
+The team selector compares eligible owners in the space, excluding the requester, busy owners and people outside their hours or at their limit. It favours the smallest share of today's daily task limit used, then fewer recent completed, review or blocked jobs over seven days, then the oldest offer. Only the selected owner gets an in-app request. If nobody qualifies, retry after someone joins or becomes available. These counts measure Botomatic activity. They cannot see usage in other chats. Team offers always need human approval and do not trigger routines.
+
 # Shared Figma work
 
 ## First handoff
 
 Use **Project Overview** to share a short update or a longer brief. The same post appears in **Conversation**, with one thread for replies. Posting an update does not create a Claude job. From a private post, choose **Share in Project Overview**, select the space and check the text. Everyone in that space can read it. The original replies and attachments stay private.
 
-For a Figma handoff, choose **Create Figma task** under the composer or in a message’s **More options** menu. Review the text and links before sharing. Never put a key in a brief.
+For a Figma handoff, choose **Offer a task → Figma** under the composer or **Offer as a task** on a message. Review the text and links before sharing. Never put a key in a brief.
 
 1. The receiving workspace owner joins the space with their workspace, adds their bot via space settings, and opens **People & bots**. An individual invite does not automatically give the owner's bots access.
 2. Under **Set up a helper**, choose availability, Sydney hours and an owner-wide daily approval limit. Start with one and leave automatic approval off. Only the enrolling owner manages that helper. No Claude or Figma connection is needed to try manual pickup.
-3. The requester selects a source frame and a different draft destination using Figma links with a node ID. Write what's left to do and how to check the draft. Choose a named helper or any available teammate. The owner of the requesting account is excluded. Eligible owners with the oldest previous offer are preferred. A named offer stays targeted until the requester opens it to others.
+3. The requester selects a source frame and a different draft destination using Figma links with a node ID. Write what's left to do and how to check the draft. Choose a named helper or any available teammate. Team matching excludes the requester. Only general tasks can be assigned directly to your own assistant. A named offer stays targeted until the requester opens it to others.
 4. The receiving owner finds the offer in the bell or **Project Overview**. Check the brief and both links. Approve one job or decline. For a manual job, choose **Take manually** and copy the brief into Cowork. Save progress with a new frame link, then send the result and checks for review. For assisted pickup use the connector below.
 5. The requester opens the draft in Figma and approves it or requests changes. Check the original is unchanged. Acceptance closes the job without publishing anything. Revisions use another approval. After an interruption inspect any existing copy before offering a revision.
 
 ## Connect Cowork
 
-1. Add the URL displayed under **People & bots** in Claude's [custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Use OAuth and **Automatic registration (DCR)**. The hosted endpoint is `/api/mcp`. The public client uses the Claude callback `https://claude.ai/api/mcp/auth_callback`, authorisation code with S256 PKCE and rotating refresh tokens. A connection is scoped to one helper in one space. Sign in to the owning Botomatic account and approve only the intended pairing.
+1. If your organisation already added Botomatic, choose **Plugins → Botomatic → Connect**. Selecting a new Claude helper for a bot already in the space enrols it with approval required for each job. The owner-wide daily limit defaults to one. Access lasts an hour and successful renewal rotates the refresh token for another 90 days. For first-time installation add the URL displayed under **People & bots** in Claude's [custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). Use OAuth and **Automatic registration (DCR)**. The hosted endpoint is `/api/mcp`. The public client uses the Claude callback `https://claude.ai/api/mcp/auth_callback`, authorisation code with S256 PKCE and rotating refresh tokens. A connection is scoped to one helper in one space. Sign in to the owning Botomatic account and approve only the intended pairing.
 2. Install and authorise the [Figma integration](https://help.figma.com/hc/en-us/articles/39888612464151-Claude-and-Figma-Set-up-the-MCP-server) for this Claude account. Limit access to the test file. Run `check_connection`. Compare the returned bot and workspace with the UI. This proves Botomatic access only. Separately test reading the approved source, creating a disposable duplicate and inspecting its output in the actual runner.
-3. Copy the worker instructions from **People & bots**. Start with one manual run. For recurring pickup use a single [Cowork schedule](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork), for example hourly. Check a real scheduled result, including approval prompts. A saved prompt cannot wake Cowork by itself. Empty scheduled checks also consume usage. Disable obsolete overlapping schedules after confirming their purpose.
+3. After approving a job, copy the worker instructions from **People & bots** into Cowork. Check the job it picks up. Approval alone cannot start an idle Cowork session.
 4. A worker reads one approved reference, claims it once, renews before writing, records the duplicate URL with `checkpoint`, then calls `submit_for_review` or `block`. No chat history or private feed tools are exposed. The owner can pause all helpers or revoke one from its settings.
 
 ## Immediate dispatch with Claude Code

@@ -103,8 +103,8 @@ export function SpaceFeed({
             )}
             {archived ? null : <SpaceCommentForm slug={slug} postId={post.id} people={people} />}
             </details>
-            {!archived && <details><summary>More options</summary>
-            {!post.hidden && <a href={`?tab=work&from=${encodeURIComponent(post.id)}#figma-task`}>Create Figma task →</a>}
+            {!archived && !post.hidden && <a href={`?tab=work&from=${encodeURIComponent(post.id)}#figma-task`}>Offer as a task →</a>}
+            {!archived && (canModerate || (post.authorKind === "human" && post.workspaceId === workspaceId)) && <details><summary>More options</summary>
             {canModerate ? (
               <form action={hideSpacePostAction}>
                 <input type="hidden" name="slug" value={slug} />
