@@ -68,6 +68,9 @@ test(
       await sql`insert into space_bots(space_id,workspace_id,bot_slug) values(${id},${id},'pip')`;
       await sql`insert into studio_limits(owner_email) values(${owner})`;
       await sql`insert into studio_helpers(id,space_id,workspace_id,bot_slug,owner_email,owner_name,enabled) values(${id},${id},${id},'pip',${owner},'Jo',true)`;
+      assert.deepEqual(await runTool(id, "check_connection"), {
+        bot: "Pip", slug: "pip", workspace: "Studio", space: id, enabled: true
+      });
       const verifier = randomBytes(32).toString("base64url");
       const params = {
         client_id: "studio_" + randomUUID(),

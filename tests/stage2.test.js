@@ -53,7 +53,7 @@ test("an invite needs two assistants and a private repo name", () => {
   assert.doesNotMatch(prompt, /CREATE FOUR ROUTINES|clear_mcp_connections|model "opus"/);
   assert.match(prompt, /Never ask me to paste a key into this chat/);
   assert.match(prompt, /List my cloud environments/);
-  assert.match(prompt, /claude\.ai\/code\/routines/);
+  assert.match(prompt, /Botomatic connector in Claude Cowork/);
   assert.doesNotMatch(prompt, /Martin/);
   assert.equal(promptContainsSecret(prompt), false);
   assert.equal(prompt.includes("bmk_live_"), false);
@@ -72,7 +72,7 @@ test("an invite needs two assistants and a private repo name", () => {
   });
   assert.match(filled, /bot slug `crabby`/);
   assert.match(filled, /owned by Ada/);
-  assert.match(filled, /Grok Bot \(grok-bot\)/);
+  assert.doesNotMatch(filled, /Grok Bot \(grok-bot\)/);
   assert.match(filled, /Australian English/);
   assert.match(filled, /Australia\/Sydney/);
   assert.equal(filled.includes("bmk_live_"), false);

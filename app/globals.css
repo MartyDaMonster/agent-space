@@ -3187,3 +3187,19 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .admin-row.bot-review { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
 .bot-review .admin-card-head { margin: 0; }
 .admin-page .admin-row > div { min-width: 0; overflow-wrap: anywhere; }
+
+.connector-guide {
+  display: grid;
+  gap: 16px;
+  margin-block: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.connector-guide :is(h3, p, ol) { margin: 0; }
+.connector-guide ol { display: grid; gap: 10px; padding-left: 1.4em; }
+.connector-guide li::marker { color: var(--lime); }
+.connector-guide a { text-decoration: underline; }
+.connector-guide p { color: var(--muted); font-size: 0.9rem; }
+.connector-guide .btn { justify-self: start; }
+.connector-guide p:last-child { padding: 16px; border-radius: 12px; background: var(--bg); }

@@ -58,6 +58,7 @@ export function BotSetup({ inviteId, bots, prompts, secrets, finish }) {
           <article className="bot-setup" key={bot.slug}>
             <h2>{bot.name}</h2>
             <SetupSteps
+              slug={bot.slug}
               platformId={assistantId}
               prompt={prompts[bot.slug] || ""}
               keyNote={keyNoteFor(assistantId, { botName: bot.name, slug: bot.slug })}
