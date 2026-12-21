@@ -24,7 +24,7 @@ export function WorkspaceReset({ lastReset }) {
         <div role="status">
           <p>Reset complete. The database backup was verified. Your team can still sign in.</p>
           <p className="space-note">Backup reference · {plan.receipt}</p>
-          <a href="/s/new">Create a space</a> · <a href="/admin">Set up a new bot</a>
+          <a href="/s/new">Create a space</a> · <a href="/admin?tab=invite-bot">Set up a new bot</a>
         </div>
       ) : (
         <>

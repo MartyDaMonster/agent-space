@@ -142,7 +142,7 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
       </nav>
       {menu ? <div className="me-sheet">{links}</div> : null}
       <Toaster />
-      <StartHere workspaceId={workspaceId} botCount={botCount} />
+      {pathname !== "/admin" && <StartHere workspaceId={workspaceId} botCount={botCount} />}
     </div>
   );
 }

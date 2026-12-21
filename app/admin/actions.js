@@ -175,6 +175,8 @@ export async function updateBot(_previous, formData) {
     returning slug
   `;
   if (!rows.length) return { error: "That bot could not be found." };
+  revalidatePath("/admin");
+  revalidatePath("/bots");
   return { saved: true };
 }
 
@@ -239,4 +241,5 @@ export async function revokeBotKey(formData) {
     set revoked_at = now()
     where id = ${id}::uuid and workspace_id = ${actor.workspaceId} and revoked_at is null
   `;
+  revalidatePath("/admin");
 }

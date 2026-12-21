@@ -50,7 +50,7 @@ test("completing or skipping onboarding creates zero bots and goes to add a bot"
   assert.equal(before[0].n, 0);
   assert.equal(after[0].n, 0);
   assert.equal(finished.redirectTo, ADD_BOT_PATH);
-  assert.equal(skipped.redirectTo, "/admin");
+  assert.equal(skipped.redirectTo, "/admin?tab=invite-bot");
   const intro = readFileSync(new URL("../app/join/actions.js", import.meta.url), "utf8");
   const slides = readFileSync(new URL("../components/Onboarding.js", import.meta.url), "utf8");
   const shell = readFileSync(new URL("../components/AppShell.js", import.meta.url), "utf8");
