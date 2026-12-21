@@ -251,7 +251,7 @@ export async function Studio({ access, email, workspaceId, people, owner, tab, p
     [limit] = await sql`select cap,paused from studio_limits where owner_email=${email}`;
   } catch (e) {
     if (e.code !== "42P01") throw e;
-    return <p>Work requires the studio database update. Conversation is still available.</p>;
+    return <p>Figma tasks require the studio database update.</p>;
   }
   const finished = jobs.filter((j) => ["done", "cancelled"].includes(j.state));
   const active = jobs.filter((j) => !["done", "cancelled"].includes(j.state));
@@ -259,7 +259,6 @@ export async function Studio({ access, email, workspaceId, people, owner, tab, p
   const roster = (
     <section className="studio-roster">
       <h2>Figma helpers</h2>
-      {tab !== "people" && <a href="?tab=people">Manage availability →</a>}
       {helpers.length ? (
         helpers.map((h) => (
           <div key={h.id}>
@@ -366,10 +365,10 @@ export async function Studio({ access, email, workspaceId, people, owner, tab, p
       </div>
     );
   return (
-    <div className="studio work-list">
+    <div className="studio task-list">
       <Refresh />
-      <details className="space-card handoff" open={!!post || !jobs.length}>
-        <summary>＋ Hand off work</summary>
+      <details id="figma-task" className="space-card handoff" open={!!post}>
+        <summary>＋ Create Figma task</summary>
         <p>
           Everyone in {access.space.name} can see this brief and its links. Share only approved material.
           Never include credentials.
@@ -417,15 +416,10 @@ export async function Studio({ access, email, workspaceId, people, owner, tab, p
             Due (optional)
             <input name="due" maxLength="80" placeholder="Friday, 3 pm Sydney" />
           </label>
-          <Action value="new">Post handoff</Action>
+          <Action value="new">Offer task</Action>
         </Form>
       </details>
-      {roster}
-      {active.length ? (
-        active.map((j) => <Job key={j.id} slug={slug} j={j} email={email} />)
-      ) : (
-        <p>No work waiting. Start with a small draft that both teammates can open.</p>
-      )}
+      {active.map((j) => <Job key={j.id} slug={slug} j={j} email={email} />)}
       {!!finished.length && (
         <details className="studio-history">
           <summary>History · {finished.length}</summary>

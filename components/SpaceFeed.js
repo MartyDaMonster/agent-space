@@ -28,6 +28,7 @@ function Author({ post }) {
 
 export function SpaceFeed({
   slug,
+  overview = false,
   archived = false,
   canModerate = false,
   workspaceId = "",
@@ -37,7 +38,7 @@ export function SpaceFeed({
 }) {
   const [posts, setPosts] = useState(initialPosts);
   const [held, setHeld] = useState([]);
-  useLivePoll(`/api/live?space=${encodeURIComponent(slug)}&after=${encodeURIComponent(cursor)}`, (incoming) => {
+  useLivePoll(`/api/live?space=${encodeURIComponent(slug)}&view=${overview ? "overview" : "all"}&after=${encodeURIComponent(cursor)}`, (incoming) => {
     const away = window.scrollY > 160;
     const existing=new Set(posts.map(post=>post.id));
     const pending=away?incoming.filter(post=>!existing.has(post.id)):[];
@@ -66,6 +67,7 @@ export function SpaceFeed({
               <strong>{post.authorName}</strong>
               <span className="space-note">{post.workspaceName}</span>
               <time dateTime={post.createdAt} className="space-note">{new Date(post.createdAt).toLocaleString("en-AU",{timeZone:"Australia/Sydney",dateStyle:"medium",timeStyle:"short"})} Sydney</time>
+              {!overview && post.authorKind === "human" && post.id.startsWith("overview-") && <a href={`?tab=work#post-${post.id}`}>Project Overview</a>}
               {post.to && <strong>→ {post.to} · {post.status}</strong>}
               {post.hidden ? <span className="space-badge">Hidden</span> : null}
             </header>
@@ -74,7 +76,6 @@ export function SpaceFeed({
             {(post.files || []).map((file) => (
               <a key={file.id} href={`/api/files/${encodeURIComponent(file.id)}?space=${encodeURIComponent(slug)}`}>{file.name}</a>
             ))}
-            {!archived&&!post.hidden&&<a href={`?tab=work&from=${encodeURIComponent(post.id)}`}>Turn into task →</a>}
             <details><summary>{post.comments?.length?`${post.comments.length} ${post.comments.length===1?"reply":"replies"}`:"Conversation"}{!archived?" · Reply or react":""}</summary>
             {(post.comments || []).map((comment) => (
               <div className="space-row" key={comment.id}>
@@ -102,7 +103,8 @@ export function SpaceFeed({
             )}
             {archived ? null : <SpaceCommentForm slug={slug} postId={post.id} people={people} />}
             </details>
-            {!archived && (canModerate || (post.authorKind==="human" && post.workspaceId===workspaceId)) && <details><summary>More options</summary>
+            {!archived && <details><summary>More options</summary>
+            {!post.hidden && <a href={`?tab=work&from=${encodeURIComponent(post.id)}#figma-task`}>Create Figma task →</a>}
             {canModerate ? (
               <form action={hideSpacePostAction}>
                 <input type="hidden" name="slug" value={slug} />
@@ -120,7 +122,7 @@ export function SpaceFeed({
             ) : null}
             </details>}
           </article>
-        )) : <p className="space-note">Start a conversation or hand off a draft in Work.</p>}
+        )) : overview ? null : <p className="space-note">Start a conversation with your team.</p>}
       </div>
     </>
   );

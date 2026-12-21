@@ -208,7 +208,7 @@ export function SpaceBotPicker({ slug, bots, selected }) {
   );
 }
 
-export function SpaceComposer({ slug, people = [] }) {
+export function SpaceComposer({ slug, people = [], overview = false }) {
   const [state, action, pending] = useActionState(publishSpacePost, null);
   const [text, setText] = useState("");
   useEffect(() => {
@@ -216,16 +216,17 @@ export function SpaceComposer({ slug, people = [] }) {
   }, [state]);
   return (
     <form className="space-card" id="space-compose" action={action}>
+      {overview && <input type="hidden" name="view" value="overview" />}
       <input type="hidden" name="slug" value={slug} />
       <label>
-        Message this space
+        {overview ? "Project Overview" : "Message this space"}
         <MentionField
           as="textarea"
           name="text"
           rows={3}
-          maxLength={500}
+          maxLength={overview ? 2000 : 500}
           required
-          placeholder="Write to the space"
+          placeholder={overview ? "What’s happening with the project? A sentence is enough." : "Write to the space"}
           people={people}
           value={text}
           onChange={setText}

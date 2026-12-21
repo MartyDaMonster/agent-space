@@ -2221,7 +2221,7 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
 .dot.on { background: var(--lime); }
 @media (min-width: 960px) {
   .tab-bar, .me-sheet { display: none; }
-  .app-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: calc(100dvh - 56px); }
+  .app-body { display: grid; grid-template-columns: clamp(220px, 19vw, 260px) minmax(0, 1fr); min-height: calc(100dvh - 56px); }
   .side-nav {
     display: flex;
     flex-direction: column;
@@ -2969,19 +2969,33 @@ dialog.app-dialog.composer-dialog { width: min(560px, calc(100vw - 32px)); }
   color: #fff;
   text-decoration: none;
 }
-.side-nav a.side-space {
-  display: grid;
-  justify-items: start;
-  align-content: center;
-  gap: 2px;
-  height: auto;
-  min-height: 48px;
-  padding: 8px 12px;
-  min-width: 0;
-  white-space: normal;
+.side-scroll > *, .side-project a, .side-archive a { min-width: 0; }
+.side-nav .side-scroll {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  padding-block: 4px 12px;
+  scroll-padding-block: 12px;
 }
-.side-nav a.side-space > span:first-child { color: #fff; font-weight: 650; }
-.side-space span,
+.side-nav .side-project { grid-template-columns: minmax(0, 1fr); }
+.side-nav .side-project a, .side-nav a.side-space {
+  padding: 10px 12px;
+  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 600;
+}
+.side-nav .side-project a > span:first-child, .side-nav a.side-space > span {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.side-nav .side-scroll a:hover { background: #ffffff0d; color: white; }
+.side-nav .side-scroll a[aria-current] { background: #2b2e43; box-shadow: inset 3px 0 var(--lime); }
+.side-nav .side-scroll a:focus-visible { outline-offset: -3px; }
+.side-archive summary { padding: 10px 12px; color: var(--muted); cursor: pointer; font-size: 14px; }
+.side-nav .side-project .activity-dot { flex: 0 0 auto; }
 .space-strip span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .space-badge { color: var(--lime); font-size: 11px; font-weight: 700; }
 .space-feed { display: grid; gap: 16px; min-width: 0; max-width: 100%; }

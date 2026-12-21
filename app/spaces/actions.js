@@ -203,15 +203,21 @@ export async function publishSpacePost(_previous, formData) {
   if (!access.ok) return { error: "That space could not be found." };
   const open = spaceWritesOpen(access);
   if (!open.ok) return { error: open.error };
-  const text = cleanPostText(formData.get("text"));
+  const overview = formData.get("view") === "overview";
+  const body = String(formData.get("text") || "").trim();
+  const text = overview
+    ? (body && body.length <= 2000 ? { ok: true, text: body } : { ok: false, error: "Write an update of up to 2,000 characters." })
+    : cleanPostText(body);
   if (!text.ok) return { error: text.error };
   const saved = await addSpaceHumanPost({
     person: actor,
+    overview,
     space: access.space,
     text: text.text
   });
   if (!saved.ok) return { error: saved.error || "That post could not be saved." };
   revalidatePath(`/s/${access.space.slug}`);
+  if (overview && formData.get("fromPrivate") === "1") redirect(`/s/${access.space.slug}?tab=work`);
   return { ok: true };
 }
 
