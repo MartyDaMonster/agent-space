@@ -40,3 +40,8 @@ join bots b on b.workspace_id=h.workspace_id and b.slug=h.bot_slug
 join workspaces w on w.id=h.workspace_id
 where w.suspended_at is null and b.removed_at is null and sb.blocked_at is null
 and exists(select 1 from workspace_members m where m.workspace_id=h.workspace_id and lower(m.email)=h.owner_email and m.role='owner' and m.suspended_at is null);
+
+alter table studio_limits add column if not exists skip_day date;
+alter table studio_jobs add column if not exists claude_only boolean not null default false;
+alter table studio_jobs add column if not exists by_capacity boolean not null default false;
+alter table studio_jobs add column if not exists general boolean not null default false;

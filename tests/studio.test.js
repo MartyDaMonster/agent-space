@@ -2,9 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, createHash, randomUUID } from "node:crypto";
 import { frame, validDraft, fire, seal } from "../lib/studio-rules.js";
-import { issue, exchange, callback, resource, validRequest } from "../lib/studio-auth.js";
+import {
+  connectionChoices,
+  enrolHelper,
+  issue,
+  exchange,
+  callback,
+  resource,
+  validRequest,
+} from "../lib/studio-auth.js";
 import { rpc } from "../lib/studio-mcp.js";
-import { routeJob, approve, runTool, expire, dispatch } from "../lib/studio.js";
+import { finishGeneral, routeJob, approve, runTool, expire, dispatch } from "../lib/studio.js";
 import { getSql, resetSqlCache } from "../lib/db.js";
 import { decideAccess } from "../lib/access.js";
 const node = (n) => "https://www.figma.com/design/Example/Draft?node-id=1-" + n;
@@ -62,14 +70,23 @@ test(
     try {
       await sql`insert into workspaces(id,name,slug) values(${id},'Studio',${id})`;
       await sql`insert into workspace_members(workspace_id,email,role) values(${id},${owner},'owner')`;
-      await sql`insert into bots(slug,name,color,avatar,description,workspace_id) values('pip','Pip','#fff','circle','Bot',${id})`;
+      await sql`insert into bots(slug,name,color,avatar,description,workspace_id,platform) values('pip','Pip','#fff','circle','Bot',${id},'claude')`;
       await sql`insert into spaces(id,slug,name,owner_workspace_id,created_by) values(${id},${id},'Design',${id},${owner})`;
       await sql`insert into space_workspaces(space_id,workspace_id,role) values(${id},${id},'owner')`;
       await sql`insert into space_bots(space_id,workspace_id,bot_slug) values(${id},${id},'pip')`;
-      await sql`insert into studio_limits(owner_email) values(${owner})`;
-      await sql`insert into studio_helpers(id,space_id,workspace_id,bot_slug,owner_email,owner_name,enabled) values(${id},${id},${id},'pip',${owner},'Jo',true)`;
+      assert.equal(await enrolHelper(id, other, "Other", id, "pip"), null);
+      assert.equal((await connectionChoices(id, owner))[0].slug, "pip");
+      const created = await enrolHelper(id, owner, "Jo", id, "pip");
+      assert.ok(created);
+      assert.equal(await enrolHelper(id, owner, "Jo", id, "pip"), null);
+      const [helper] = await sql`update studio_helpers set id=${id} where id=${created} returning mode`;
+      assert.equal(helper.mode, "ask");
       assert.deepEqual(await runTool(id, "check_connection"), {
-        bot: "Pip", slug: "pip", workspace: "Studio", space: id, enabled: true
+        bot: "Pip",
+        slug: "pip",
+        workspace: "Studio",
+        space: id,
+        enabled: true,
       });
       const verifier = randomBytes(32).toString("base64url");
       const params = {
@@ -92,6 +109,9 @@ test(
       assert.equal(await exchange({ ...token, code_verifier: "x".repeat(43) }), null);
       const first = await exchange(token);
       assert.ok(first.access_token);
+      const [grant] =
+        await sql`select refresh_until > now()+interval '89 days' and access_until <= now()+interval '1 hour' as valid from studio_grants where helper=${id}`;
+      assert.ok(grant.valid);
       assert.equal(await exchange(token), null);
       const refresh = {
         client_id: params.client_id,
@@ -157,6 +177,45 @@ test(
         globalThis.fetch = originalFetch;
         if (originalKey) process.env.STUDIO_TRIGGER_KEY = originalKey;
         else delete process.env.STUDIO_TRIGGER_KEY;
+      }
+      // General tasks stay with a human, even on a helper configured for automatic drafts.
+      await sql`update studio_jobs set state='done' where space_id=${id}`;
+      const task = randomUUID();
+      await sql`insert into studio_jobs(id,space_id,requester,requested_by,title,brief,source_url,destination,general,by_capacity,claude_only)
+        values(${task},${id},${other},'Alex','Tagline','Write three options','','',true,true,true)`;
+      await sql`update studio_limits set skip_day=(now() at time zone 'Australia/Sydney')::date where owner_email=${owner}`;
+      assert.equal(await routeJob(id, task), undefined);
+      await sql`update studio_limits set skip_day=null where owner_email=${owner}`;
+      const assignment = await routeJob(id, task);
+      assert.equal(assignment.id, id);
+      assert.equal(await approve(id, task, assignment.revision, id, other), false);
+      assert.ok(await approve(id, task, assignment.revision, id, owner));
+      assert.equal((await runTool(id, "next_offer")).offer, null);
+      assert.equal(
+        await finishGeneral(id, task, assignment.revision, other, "submit_for_review", "Fake"),
+        false,
+      );
+      assert.ok(await finishGeneral(id, task, assignment.revision, owner, "submit_for_review", "Draft"));
+      assert.equal(
+        await finishGeneral(id, task, assignment.revision, owner, "submit_for_review", "Duplicate"),
+        false,
+      );
+      const second = randomUUID();
+      const coworker = second + "@example.org";
+      try {
+        await sql`insert into workspace_members(workspace_id,email,role) values(${id},${coworker},'owner')`;
+        await sql`insert into bots(slug,name,color,avatar,description,workspace_id,platform) values('sam','Sam','#fff','circle','Bot',${id},'claude')`;
+        await sql`insert into space_bots(space_id,workspace_id,bot_slug) values(${id},${id},'sam')`;
+        const colleague = await enrolHelper(id, coworker, "Sam", id, "sam");
+        await sql`update studio_limits set cap=6 where owner_email=${owner}`;
+        await sql`insert into studio_jobs(id,space_id,requester,requested_by,title,brief,source_url,destination,general,by_capacity,claude_only)
+          values(${second},${id},${other},'Alex','Second request','Write three options','','',true,true,true)`;
+        assert.equal((await routeJob(id, second)).id, colleague);
+        await sql`update studio_limits set skip_day=(now() at time zone 'Australia/Sydney')::date where owner_email=${coworker}`;
+        await sql`update studio_jobs set state='waiting',worker=null where id=${second}`;
+        assert.equal((await routeJob(id, second)).id, id);
+      } finally {
+        await sql`delete from studio_limits where owner_email=${coworker}`;
       }
       await sql`delete from space_bots where space_id=${id}`;
       await assert.rejects(() => runTool(id, "check_connection"));
