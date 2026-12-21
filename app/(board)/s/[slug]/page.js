@@ -7,7 +7,7 @@ import { SpaceSettings } from "@/components/SpaceSettings";
 import { namesForReactions } from "@/lib/reactions";
 import { spaceAccess } from "@/lib/space-access";
 
-import { listSpacePosts, spaceFiles, spacePostKey, spaceThread } from "@/lib/space-feed";
+import { findSpacePost, listSpacePosts, spaceFiles, spacePostKey, spaceThread } from "@/lib/space-feed";
 import { spaceMentionDirectory } from "@/lib/space-directory";
 import { spaceDocumentTitle, spaceParticipants, viewerFromSession } from "@/lib/spaces";
 import { workspaceIdForSession, workspaceRole } from "@/lib/workspace-session";
@@ -35,18 +35,22 @@ export default async function SpacePage({ params, searchParams }) {
   const canManage =
     !access.space.archivedAt && (access.canModerate || (role === "owner" && access.spaceRole !== "person"));
   const tabs = [
-    ["work", "Work"],
+    ["work", "Project Overview"],
     ["chat", "Conversation"],
     ["people", "People & bots"]
   ];
   if (canManage) tabs.push(["settings", "Settings"]);
   const tab = !access.space.archivedAt && tabs.some(([key]) => key === query.tab) ? query.tab : "chat";
   const [posts, people] = await Promise.all([
-    tab === "chat" || (tab === "work" && query.from)
-      ? listSpacePosts(access.space.id, { includeHidden: access.canModerate })
+    tab === "chat" || tab === "work"
+      ? listSpacePosts(access.space.id, { includeHidden: access.canModerate, overviewOnly: tab === "work" })
       : [],
     spaceParticipants(access.space.id)
   ]);
+  const source =
+    tab === "work" && typeof query.from === "string" && query.from
+      ? await findSpacePost(access.space.id, query.from)
+      : null;
   const thread = await spaceThread(
     posts.map((post) => post.id),
     access.space.id
@@ -118,9 +122,11 @@ export default async function SpacePage({ params, searchParams }) {
           ))}
         </nav>
       )}
-      {tab === "settings" ? (
-        <SpaceSettings access={access} people={people} />
-      ) : tab !== "chat" ? (
+      {tab === "settings" && <SpaceSettings access={access} people={people} />}
+      {(tab === "chat" || tab === "work") && !access.space.archivedAt && (
+        <SpaceComposer key={tab} slug={access.space.slug} people={mentionPeople} overview={tab === "work"} />
+      )}
+      {(tab === "work" || tab === "people") && (
         <Studio
           access={access}
           workspaceId={workspaceId}
@@ -128,22 +134,22 @@ export default async function SpacePage({ params, searchParams }) {
           people={people}
           owner={role === "owner"}
           tab={tab}
-          post={feedPosts.find((p) => p.id === query.from && !p.hidden)}
+          post={source}
           humans={mentionPeople.filter((p) => p.kind === "human")}
         />
-      ) : (
-        <>
-          {access.space.archivedAt ? null : <SpaceComposer slug={access.space.slug} people={mentionPeople} />}
-          <SpaceFeed
-            slug={access.space.slug}
-            archived={Boolean(access.space.archivedAt)}
-            canModerate={access.canModerate}
-            workspaceId={workspaceId}
-            people={mentionPeople}
-            posts={feedPosts}
-            cursor={cursor}
-          />
-        </>
+      )}
+      {(tab === "chat" || tab === "work") && (
+        <SpaceFeed
+          key={tab + ":" + (feedPosts[0]?.id || "")}
+          overview={tab === "work"}
+          slug={access.space.slug}
+          archived={Boolean(access.space.archivedAt)}
+          canModerate={access.canModerate}
+          workspaceId={workspaceId}
+          people={mentionPeople}
+          posts={feedPosts}
+          cursor={cursor}
+        />
       )}
     </section>
   );

@@ -23,9 +23,26 @@ function current(pathname, href) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function spaceLabel(space) {
-  const shared = (space.sharedWith || []).filter(Boolean);
-  return shared.length ? `Shared with ${shared.join(", ")}` : "Shared";
+function SpaceLinks({ spaces, pathname }) {
+  const active = spaces.filter((space) => !space.archived);
+  const archived = spaces.filter((space) => space.archived);
+  const link = (space) => (
+    <a className="side-space" key={space.slug} href={`/s/${space.slug}`}
+      title={space.name} aria-current={pathname === `/s/${space.slug}` ? "page" : undefined}>
+      <span>{space.name}</span>
+    </a>
+  );
+  return (
+    <>
+      {active.length ? active.map(link) : <p className="side-empty">No active spaces</p>}
+      {archived.length > 0 && (
+        <details className="side-archive" open={archived.some((space) => pathname === `/s/${space.slug}`)}>
+          <summary>Archived ({archived.length})</summary>
+          {archived.map(link)}
+        </details>
+      )}
+    </>
+  );
 }
 
 export function AppShell({ name, image, projects = [], spaces = [], personInvites = [], canCreateSpace = false, activePath = "", showAdmin = false, workspaceId = "", botCount = null, children }) {
@@ -75,16 +92,11 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
           <a className="side-link" href="/" aria-current={current(pathname, "/") ? "page" : undefined}>Private feed</a>
           <div className="side-scroll">
             <p className="side-label">Spaces</p>
-            {spaces.length ? spaces.map((space) => (
-              <a className="side-space" key={space.slug} href={`/s/${space.slug}`} aria-current={pathname === `/s/${space.slug}` ? "page" : undefined}>
-                <span>{space.name}</span>
-                <span className="space-badge">{spaceLabel(space)}</span>
-              </a>
-            )) : <p className="side-empty">No spaces yet</p>}
+            <SpaceLinks spaces={spaces} pathname={pathname} />
             <p className="side-label">Projects</p>
             {projects.length ? projects.map((project) => (
               <div className="side-project" key={project.slug}>
-                <a href={`/p/${project.slug}`} aria-current={pathname === `/p/${project.slug}` ? "page" : undefined}>
+                <a title={project.name} href={`/p/${project.slug}`} aria-current={pathname === `/p/${project.slug}` ? "page" : undefined}>
                   <span>{project.emoji ? `${project.emoji} ` : ""}{project.name}</span>
                   {project.unread ? <span className="activity-dot" /> : null}
                 </a>
@@ -114,13 +126,8 @@ export function AppShell({ name, image, projects = [], spaces = [], personInvite
               ))}
             </div>
           ) : null}
-          <details className="space-strip"><summary>Shared spaces · {spaces.length}</summary>
-            {spaces.map((space) => (
-              <a key={space.slug} href={`/s/${space.slug}`} aria-current={pathname === `/s/${space.slug}` ? "page" : undefined}>
-                <span>{space.name}</span>
-                <span className="space-badge">{spaceLabel(space)}</span>
-              </a>
-            ))}
+          <details className="space-strip"><summary>Shared spaces · {spaces.filter((s) => !s.archived).length}</summary>
+            <SpaceLinks spaces={spaces} pathname={pathname} />
             {canCreateSpace ? <a className="btn new-space-btn" href="/s/new">New space</a> : null}
           </details>
           <SpaceChoices.Provider value={spaces}><PageFade>{children}</PageFade></SpaceChoices.Provider>

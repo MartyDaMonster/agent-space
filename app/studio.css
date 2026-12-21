@@ -222,10 +222,9 @@
   justify-self: start;
 }
 .studio .handoff:not([open]) summary {
-  color: var(--ink);
-  background: var(--lime);
-  padding: 12px 20px;
-  border-radius: 32px;
+  color: var(--soft);
+  padding: 8px 0;
+  font-size: 14px;
   list-style: none;
 }
 .studio .handoff[open] > form,
@@ -279,20 +278,6 @@
 .space-strip a {
   margin-top: 8px;
 }
-@media (min-width: 1200px) {
-  .studio.work-list {
-    grid-template-columns: minmax(0, 1fr) 260px;
-    align-items: start;
-    grid-auto-flow: row dense;
-  }
-  .studio.work-list > * {
-    grid-column: 1;
-  }
-  .studio.work-list > .studio-roster {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-}
 @media (max-width: 560px) {
   .space-page {
     gap: 16px;
@@ -330,8 +315,7 @@
   margin-bottom: 16px;
 }
 
-.space-page .space-head .space-badge,
-.side-nav .side-space .space-badge {
+.space-page .space-head .space-badge {
   font-size: 13px;
   color: var(--soft);
 }
@@ -340,11 +324,6 @@
 }
 .studio-history article + article {
   margin-top: 16px;
-}
-@media (max-width: 1199px) {
-  .studio.work-list > .studio-roster {
-    order: 2;
-  }
 }
 
 /* Both creation actions share the same footprint independent of link/button defaults. */
@@ -506,7 +485,7 @@
     justify-content: center;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 530px) {
   .studio-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -29,7 +29,7 @@ export async function GET(request) {
     const access = await spaceAccess(viewerFromSession(session, workspaceId, role), space);
     if (!access.ok) return Response.json({ error: "Not found." }, { status: 404 });
     // Reconcile the visible window, including deleted posts and reaction-only changes.
-    const posts = await listSpacePosts(access.space.id, { includeHidden: access.canModerate, limit: 50 });
+    const posts = await listSpacePosts(access.space.id, { includeHidden: access.canModerate, limit: 50, overviewOnly: url.searchParams.get("view") === "overview" });
     const ids=posts.map(post=>post.id);
     const [thread,files,people]=await Promise.all([
       spaceThread(ids,access.space.id),

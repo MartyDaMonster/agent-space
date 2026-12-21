@@ -2,12 +2,14 @@
 
 ## First handoff
 
-A space member can post in **Work**, choose **Turn into task** on a conversation, or review a new brief from **Hand off work** on the private feed. The task shares only the submitted fields. Everyone in the chosen space can read them. Remove sensitive material before posting. Never put a key in a brief.
+Use **Project Overview** to share a short update or a longer brief. The same post appears in **Conversation**, with one thread for replies. Posting an update does not create a Claude job. From a private post, choose **Share in Project Overview**, select the space and check the text. Everyone in that space can read it. The original replies and attachments stay private.
+
+For a Figma handoff, choose **Create Figma task** under the composer or on a message. Review the text and links before sharing. Never put a key in a brief.
 
 1. The receiving workspace owner joins the space with their workspace, adds their bot via space settings, and opens **People & bots**. An individual invite does not automatically give the owner's bots access.
 2. Under **Set up a helper**, choose availability, Sydney hours and an owner-wide daily approval limit. Start with one and leave automatic approval off. Only the enrolling owner manages that helper. No Claude or Figma connection is needed to try manual pickup.
 3. The requester selects a source frame and a different draft destination using Figma links with a node ID. Write what's left to do and how to check the draft. Choose a named helper or any available teammate. The owner of the requesting account is excluded. Eligible owners with the oldest previous offer are preferred. A named offer stays targeted until the requester opens it to others.
-4. The receiving owner finds the offer in the bell or Work. Check the brief and both links. Approve one job or decline. For a manual job, choose **Take manually** and copy the brief into Cowork. Save progress with a new frame link, then send the result and checks for review. For assisted pickup use the connector below.
+4. The receiving owner finds the offer in the bell or **Project Overview**. Check the brief and both links. Approve one job or decline. For a manual job, choose **Take manually** and copy the brief into Cowork. Save progress with a new frame link, then send the result and checks for review. For assisted pickup use the connector below.
 5. The requester opens the draft in Figma and approves it or requests changes. Check the original is unchanged. Acceptance closes the job without publishing anything. Revisions use another approval. After an interruption inspect any existing copy before offering a revision.
 
 ## Connect Cowork

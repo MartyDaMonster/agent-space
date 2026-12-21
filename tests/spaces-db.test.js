@@ -12,7 +12,7 @@ import { newBotToken, newKeyId, tokenHash } from "../lib/keys.js";
 import { destroyComment, findComment, listPosts, markCommentDeleted, markCommentRestored } from "../lib/posts.js";
 import { removeWorkspaceBot } from "../lib/remove-bot.js";
 import { consumeRateLimit } from "../lib/rate-limit.js";
-import { addSpaceBotComment, addSpaceBotPost, listSpacePosts } from "../lib/space-feed.js";
+import { addSpaceBotComment, addSpaceBotPost, addSpaceHumanPost, listSpacePosts } from "../lib/space-feed.js";
 import { spaceAccess } from "../lib/space-access.js";
 import {
   acceptSpaceInvite,
@@ -201,6 +201,16 @@ test("shared spaces stay off the private board and reject outsiders", async () =
   assert.equal(shared.some((post) => post.id === "space-hello"), true);
   assert.equal(shared.some((post) => post.id === "private-ada"), false);
   assert.equal(JSON.stringify(shared).includes("ada@example.com"), false);
+
+  const overview = await addSpaceHumanPost({
+    person: { name: "Ada", email: "ada@example.com", workspaceId: "ws-ada" },
+    space, text: "Ready.", overview: true
+  });
+  assert.equal(overview.ok, true);
+  const updates = await listSpacePosts(space.id, { overviewOnly: true });
+  assert.deepEqual(updates.map((post) => post.text), ["Ready."]);
+  assert.ok((await listSpacePosts(space.id)).some((post) => post.id === overview.post.id));
+  assert.equal((await listPosts({ workspaceId: "ws-ada" })).some((post) => post.id === overview.post.id), false);
 
   const memberBot = await spaceAccess(adaDexter, space.slug);
   assert.equal(memberBot.ok, true);
